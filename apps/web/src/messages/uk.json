@@ -167,7 +167,9 @@
     "parcelCutoff": "Прийом посилок до {date} включно",
     "completed": "Завершено",
     "bookSeat": "Забронювати місце",
-    "requestParcel": "Заявка на посилку"
+    "requestParcel": "Заявка на посилку",
+    "pastRuns": "Завершені рейси",
+    "inProgress": "Зараз у дорозі"
   },
   "bookings": {
     "title": "Мої бронювання",
@@ -311,7 +313,9 @@
     "companyPlaceholder": "[Назва компанії] ТОВ",
     "regNumberPlaceholder": "Рег. номер: [XXXXXXXX]",
     "addressPlaceholder": "[Адреса офісу]",
-    "rights": "Усі права захищені."
+    "rights": "Усі права захищені.",
+    "privacy": "Політика конфіденційності",
+    "terms": "Умови користування"
   },
   "bookRequest": {
     "eyebrow": "Заявка на поїздку",

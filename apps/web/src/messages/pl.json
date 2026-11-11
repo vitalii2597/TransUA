@@ -167,7 +167,9 @@
     "parcelCutoff": "Przyjmujemy paczki do {date} włącznie",
     "completed": "Zakończony",
     "bookSeat": "Zarezerwuj miejsce",
-    "requestParcel": "Zgłoś odbiór paczki"
+    "requestParcel": "Zgłoś odbiór paczki",
+    "pastRuns": "Zakończone kursy",
+    "inProgress": "W trasie"
   },
   "bookings": {
     "title": "Moje rezerwacje",
@@ -311,7 +313,9 @@
     "companyPlaceholder": "[Nazwa firmy] Sp. z o.o.",
     "regNumberPlaceholder": "NIP/Nr rej.: [XXXXXXXX]",
     "addressPlaceholder": "[Adres biura]",
-    "rights": "Wszelkie prawa zastrzeżone."
+    "rights": "Wszelkie prawa zastrzeżone.",
+    "privacy": "Polityka prywatności",
+    "terms": "Regulamin"
   },
   "bookRequest": {
     "eyebrow": "Zgłoszenie podróży",

@@ -44,8 +44,20 @@ export default function Navbar() {
     router.push(`/${locale}/login`);
   }
 
-  const linkCls =
-    'rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-ink';
+  const linkBase = 'rounded-lg px-3 py-2 text-sm font-medium transition-colors';
+  const linkCls = `${linkBase} text-slate-600 hover:bg-slate-100 hover:text-ink`;
+  // Section links show where you are: the current section is tinted and marked for assistive tech.
+  const isActive = (path: string) =>
+    pathname === `/${locale}${path}` || !!pathname?.startsWith(`/${locale}${path}/`);
+  const navLink = (path: string, label: string) => (
+    <Link
+      href={`/${locale}${path}`}
+      aria-current={isActive(path) ? 'page' : undefined}
+      className={isActive(path) ? `${linkBase} bg-brand-50 text-brand-700` : linkCls}
+    >
+      {label}
+    </Link>
+  );
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-md">
@@ -61,10 +73,10 @@ export default function Navbar() {
 
           {/* Desktop nav */}
           <nav className="hidden items-center gap-1 md:flex">
-            <Link href={`/${locale}/trips`} className={linkCls}>{t('trips')}</Link>
-            <Link href={`/${locale}/parcels/request`} className={linkCls}>{t('parcels')}</Link>
-            {authed && <Link href={`/${locale}/bookings`} className={linkCls}>{t('bookings')}</Link>}
-            {authed && <Link href={`/${locale}/dashboard`} className={linkCls}>{t('dashboard')}</Link>}
+            {navLink('/trips', t('trips'))}
+            {navLink('/parcels/request', t('parcels'))}
+            {authed && navLink('/bookings', t('bookings'))}
+            {authed && navLink('/dashboard', t('dashboard'))}
 
             <span className="mx-2 h-5 w-px bg-slate-200" />
 

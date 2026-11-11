@@ -167,7 +167,9 @@
     "parcelCutoff": "Vi tar emot paket till och med {date}",
     "completed": "Genomförd",
     "bookSeat": "Boka plats",
-    "requestParcel": "Beställ paketupphämtning"
+    "requestParcel": "Beställ paketupphämtning",
+    "pastRuns": "Avslutade turer",
+    "inProgress": "På väg nu"
   },
   "bookings": {
     "title": "Mina bokningar",
@@ -311,7 +313,9 @@
     "companyPlaceholder": "[Företagsnamn] AB",
     "regNumberPlaceholder": "Org.nr: [XXXXXXXX]",
     "addressPlaceholder": "[Kontorsadress]",
-    "rights": "Alla rättigheter förbehållna."
+    "rights": "Alla rättigheter förbehållna.",
+    "privacy": "Integritetspolicy",
+    "terms": "Villkor"
   },
   "bookRequest": {
     "eyebrow": "Resförfrågan",

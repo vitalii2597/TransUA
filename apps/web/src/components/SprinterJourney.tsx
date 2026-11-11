@@ -72,7 +72,33 @@ function SprinterVan() {
   );
 }
 
-export function SprinterJourney({ compact = false }: { compact?: boolean }) {
+export function SprinterJourney({
+  compact = false,
+  tone = 'light',
+}: {
+  compact?: boolean;
+  tone?: 'light' | 'night';
+}) {
+  // Night tone: a bare full-bleed road strip for the dark hero — no card chrome, sun-yellow trail.
+  if (tone === 'night') {
+    return (
+      <div className="relative h-full w-full overflow-hidden">
+        <div className="absolute inset-x-0 top-1/2">
+          <div className="h-0 border-t-2 border-dashed border-white/20" />
+          <div className="trail-grow absolute inset-x-0 top-0 h-0.5 bg-sun-400/80" />
+        </div>
+        <div
+          className="van-drive absolute"
+          style={{ top: '50%', transform: 'translateY(-62%) scale(0.6)', transformOrigin: 'center' }}
+        >
+          <div className="van-bob">
+            <SprinterVan />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-sky-50 to-slate-50 shadow-card ${

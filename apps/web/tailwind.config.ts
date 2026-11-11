@@ -21,6 +21,10 @@ const config: Config = {
         },
         // `ink` = the deep neutral used for text and dark surfaces (slate-900).
         ink: '#0f172a',
+        // `night` = the deep fjord navy of the dark surfaces (hero, CTA, footer, auth aside).
+        night: '#0a1a33',
+        // `sun` = Ukrainian-flag / headlight yellow. Buttons and logo marks use it on night surfaces only; on white it may fill an icon chip but never text or a CTA.
+        sun: { 300: '#ffe27a', 400: '#ffd23f', 500: '#f5bd1f' },
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],

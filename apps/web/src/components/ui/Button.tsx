@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent' | 'onDark';
 type Size = 'sm' | 'md' | 'lg';
 
 const base =
@@ -17,6 +17,9 @@ const variants: Record<Variant, string> = {
   secondary: 'bg-white text-ink border border-slate-200 hover:border-slate-300 hover:bg-slate-50',
   ghost: 'text-slate-600 hover:text-ink hover:bg-slate-100',
   danger: 'text-red-600 hover:bg-red-50',
+  // For night surfaces only: the sun-yellow primary and its quiet outline partner.
+  accent: 'bg-sun-400 text-night font-semibold hover:bg-sun-300 active:scale-[0.98]',
+  onDark: 'border border-white/25 text-white hover:bg-white/10',
 };
 
 const sizes: Record<Size, string> = {
@@ -33,7 +36,7 @@ type CommonProps = {
 };
 
 type ButtonProps = CommonProps & ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined };
-type AnchorProps = CommonProps & { href: string };
+type AnchorProps = CommonProps & { href: string; 'aria-label'?: string };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps | AnchorProps>(function Button(
   { variant = 'primary', size = 'md', className = '', children, ...props },
@@ -42,7 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps | AnchorProps>(f
   const cls = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
   if ('href' in props && props.href) {
     return (
-      <Link href={props.href} className={cls}>
+      <Link href={props.href} className={cls} aria-label={props['aria-label']}>
         {children}
       </Link>
     );

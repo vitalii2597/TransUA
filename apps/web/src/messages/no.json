@@ -167,7 +167,9 @@
     "parcelCutoff": "Vi tar imot pakker til og med {date}",
     "completed": "Fullført",
     "bookSeat": "Bestill plass",
-    "requestParcel": "Bestill pakkehenting"
+    "requestParcel": "Bestill pakkehenting",
+    "pastRuns": "Fullførte turer",
+    "inProgress": "Underveis nå"
   },
   "bookings": {
     "title": "Mine bestillinger",
@@ -311,7 +313,9 @@
     "companyPlaceholder": "[Firmanavn] AS",
     "regNumberPlaceholder": "Org.nr: [XXXXXXXX]",
     "addressPlaceholder": "[Kontoradresse]",
-    "rights": "Alle rettigheter forbeholdt."
+    "rights": "Alle rettigheter forbeholdt.",
+    "privacy": "Personvern",
+    "terms": "Vilkår"
   },
   "bookRequest": {
     "eyebrow": "Reiseforespørsel",
