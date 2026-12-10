@@ -94,31 +94,48 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        id: install
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright Chromium
+        id: playwright_install
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Prisma generate
+        id: prisma_generate
         run: pnpm --filter @transua/api exec prisma generate
 
       - name: Build api + web
+        id: build
         run: |
           pnpm --filter @transua/api build
           pnpm --filter @transua/web build
 
       - name: Migrate and seed database
+        id: migrate_seed
         working-directory: apps/api
         run: |
           pnpm exec prisma migrate deploy
           pnpm exec ts-node --transpile-only prisma/seed.ts
 
+      # The seeded schedule runs are real, fixed 2026 dates, so they all end up in the past.
+      # booking-requests.spec.ts needs one run whose passenger leg is still ahead.
+      - name: Add an upcoming schedule run (test fixture)
+        id: fixture
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
+            INSERT INTO \"ScheduleRun\" (id, month, number, \"parcelsDate\", \"parcelsCutoff\", \"passengersDate\", \"destinationStart\", \"destinationEnd\", \"returnDate\")
+            SELECT gen_random_uuid(), to_char(p, 'YYYY-MM'), 99, p, p - 1, p + 2, p + 4, p + 7, p + 7
+            FROM (SELECT current_date + 30 AS p) s;"
+
       - name: Start API and web (background)
+        id: start
         run: |
           (cd apps/api && node dist/main > ../../api.log 2>&1 &)
           (cd apps/web && pnpm exec next start -p 3000 > ../../web.log 2>&1 &)
 
       - name: Wait for API and web
+        id: wait
         run: |
           for url in http://localhost:3001/api/schedule-runs http://localhost:3000/uk; do
             for i in $(seq 1 60); do
@@ -129,7 +146,17 @@ jobs:
           done
 
       - name: Run Playwright E2E tests
-        run: pnpm test:e2e --trace retain-on-failure
+        id: e2e
+        run: pnpm test:e2e --trace retain-on-failure --reporter=github,list
+
+      # Step logs aren't always easy to reach, so surface which step failed as an annotation.
+      - name: Report failed step
+        if: failure()
+        env:
+          OUTCOMES: ${{ toJSON(steps) }}
+        run: |
+          echo "$OUTCOMES"
+          echo "::error title=Failed steps::$(echo "$OUTCOMES" | node -e 'const s=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(Object.entries(s).filter(([,v])=>v.outcome==="failure").map(([k])=>k).join(", ")||"none with an id")')"
 
       - name: Server logs
         if: always()
