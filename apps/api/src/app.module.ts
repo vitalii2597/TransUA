@@ -12,18 +12,31 @@ import { ParcelsModule } from './parcels/parcels.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { AdminModule } from './admin/admin.module';
 import { DriverModule } from './driver/driver.module';
-import { GpsModule } from './gps/gps.module';
 import { ScheduleRunsModule } from './schedule-runs/schedule-runs.module';
 import { BookingRequestsModule } from './booking-requests/booking-requests.module';
 import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
+import { ParcelRequestsController } from './parcel-requests/parcel-requests.controller';
+
+const throttleDisabled = () => process.env.THROTTLE_DISABLED === 'true';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot({
-      throttlers: [{ ttl: 60000, limit: 200 }],
+      throttlers: [
+        { name: 'default', ttl: 60000, limit: 200 },
+        // Per-IP daily cap for the public parcel-request form only. Opt-in by controller: the
+        // in-memory store keeps a timer per hit for the whole ttl, so a 24h window on every
+        // route would be costly. A named skipIf replaces the common one, so repeat that check.
+        {
+          name: 'daily',
+          ttl: 86_400_000,
+          limit: 20,
+          skipIf: (ctx) => throttleDisabled() || ctx.getClass() !== ParcelRequestsController,
+        },
+      ],
       // Local-only escape hatch: the e2e suite registers/logs in far more than 5×/min.
-      skipIf: () => process.env.THROTTLE_DISABLED === 'true',
+      skipIf: throttleDisabled,
     }),
     PrismaModule,
     AuthModule,
@@ -35,7 +48,6 @@ import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
     VehiclesModule,
     AdminModule,
     DriverModule,
-    GpsModule,
     ScheduleRunsModule,
     BookingRequestsModule,
     ParcelRequestsModule,

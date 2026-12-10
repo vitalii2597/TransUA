@@ -27,7 +27,6 @@ Kyiv → Oslo / Bergen / Stavanger, Lviv → Oslo / Stockholm, Odessa → Stockh
 | Stripe | latest | Online payments *(deferred)* |
 | Twilio | latest | SMS notifications *(Phase 3)* |
 | SendGrid | latest | Email *(Phase 3)* |
-| Socket.io | latest | WebSocket GPS tracking *(Phase 4)* |
 
 ### Frontend
 | Technology | Version | Use |
@@ -84,7 +83,7 @@ Project agents live in `.claude/agents/`: `developer`, `code-reviewer`, `tester`
 ## Architecture Decisions
 - JWT access token (15m) + refresh token (7d) stored in cookies via `js-cookie`
 - Refresh tokens persisted in DB (`RefreshToken` table) as a SHA-256 hash, never the raw token; deleted on logout
-- Password reset: `forgot-password` emails a random 1h single-use token (only its SHA-256 stored in `PasswordResetToken`; issuing a new one voids older unused ones). A successful reset deletes all the user's refresh tokens (logs out every session). Email goes through `MailService` (`apps/api/src/mail/`) via SendGrid's HTTP API when `SENDGRID_API_KEY` is set; without a key it logs an error only, unless `MAIL_LOG_TO_CONSOLE="true"` (local-dev opt-in, never on a deployed server) prints the email incl. reset link to the API console. The forgot-password lookup/token/email all run after the response is sent, so timing doesn't reveal whether an account exists
+- Password reset: `forgot-password` emails a random 1h single-use token (only its SHA-256 stored in `PasswordResetToken`; issuing a new one expires older unused ones; per account at most one email per 5 min and 10 per 24h, extra requests are silently skipped). A successful reset deletes all the user's refresh tokens (logs out every session). Email goes through `MailService` (`apps/api/src/mail/`) via SendGrid's HTTP API when `SENDGRID_API_KEY` is set; without a key it logs an error only, unless `MAIL_LOG_TO_CONSOLE="true"` (local-dev opt-in, never on a deployed server) prints the email incl. reset link to the API console. The forgot-password lookup/token/email all run after the response is sent, so timing doesn't reveal whether an account exists
 - **Migrations run on deploy:** `apps/api` `start` = `prisma migrate deploy && node dist/main`, so Railway applies pending migrations on every boot (a failed migration stops the API from starting instead of running on a stale schema). `start:nomigrate` skips it. If Railway's service settings define a custom Start Command, it overrides this
 - API sets Express `trust proxy` to 1 hop so the global throttler sees real client IPs behind Railway's proxy
 - `DELETE /users/me` fulfils GDPR erasure for real: wraps the full delete in a transaction that unlinks/removes owned vehicles, bookings (cascades passengers), payments, and parcels (cascades status logs) before deleting the user row — a bare `user.delete()` would FK-violate for any account with activity
@@ -99,7 +98,7 @@ Project agents live in `.claude/agents/`: `developer`, `code-reviewer`, `tester`
 - Design system: see **Design System** section below (redesigned to "Nordic Blue" — minimal Scandinavian SaaS)
 - `/[locale]/trips` reflects how the route actually operates: a recurring Ukraine ↔ Norway courier+passenger cycle published a couple of months ahead (no per-seat/per-hour booking exists for it). The schedule is DB-backed (`ScheduleRun` model, see below) and managed at `/[locale]/admin/schedule-runs` — the public page fetches `GET /schedule-runs` on load. The `Trip`/booking/seat-picker model still exists and is unchanged (`GET /trips`, `/trips/:id`, seat picker) but is no longer surfaced through a public search page.
 - **Booking a run = a request, not a booking, no account needed.** The corridor has no seat map or fixed price, so each run on `/trips` with a passenger leg still ahead shows "Book a seat" → `/[locale]/book/[runId]` (public since 2026-12-10; a signed-in user just gets name/phone prefilled) → `POST /booking-requests` creates a `BookingRequest` (status NEW) with its own `contactName` and phone; `userId` is set only when a valid JWT came along (`OptionalJwtAuthGuard`), so `DELETE /users/me` still erases a signed-in user's requests. Anti-spam: 5 req/min per IP, hidden `website` honeypot and max 3 NEW per phone per run answer with a fake success (`{ id: null }`, nothing stored); max 300 NEW per run answers 503 `RUN_QUEUE_FULL` (visible, so real customers are told to call); control/bidi characters stripped (`common/transforms.ts`). Staff call the customer back and set CONFIRMED/CANCELLED at `/[locale]/admin/booking-requests`. A run with open (NEW/CONFIRMED) requests can't be deleted (409 `SCHEDULE_RUN_HAS_REQUESTS`); cancelled requests are deleted with it.
-- **Parcel pickup requests, no account needed.** Replaces requests customers used to send over Viber. `/[locale]/parcels/request?run=<id>` (public, linked from each open run on `/trips` and from `/parcels`) → `POST /parcel-requests` creates a `ParcelRequest` (NEW) with its own name/phone(s)/pickup address, no user link and no price (staff agree it by phone). Window per run: `TO_NORWAY` (picked up in Ukraine) until `parcelsCutoff`, `TO_UKRAINE` (picked up in Norway) until `destinationEnd`; later → 400 `RUN_CLOSED`. Anti-spam: 5 req/min per IP; hidden `website` honeypot, max 3 NEW per phone per run and max 300 NEW per run all answer with a fake success (`{ id: null }`, nothing stored), so the caps can't be used to probe or lock out a phone; control/bidi-override characters are stripped from free text. Staff work them at `/[locale]/admin/parcel-requests` (filter by run/status, status NEW/CONFIRMED(shown as "Записано")/CANCELLED, pickup date, delete for GDPR/spam). Open parcel requests also block deleting a run.
+- **Parcel pickup requests, no account needed.** Replaces requests customers used to send over Viber. `/[locale]/parcels/request?run=<id>` (public, linked from each open run on `/trips` and from `/parcels`) → `POST /parcel-requests` creates a `ParcelRequest` (NEW) with its own name/phone(s)/pickup address, no user link and no price (staff agree it by phone). Window per run: `TO_NORWAY` (picked up in Ukraine) until `parcelsCutoff`, `TO_UKRAINE` (picked up in Norway) until `destinationEnd`; later → 400 `RUN_CLOSED`. Anti-spam: 5 req/min per IP; max 20/day per IP (the opt-in `daily` throttler in `app.module.ts`); hidden `website` honeypot and max 3 NEW per phone per run answer with a fake success (`{ id: null }`, nothing stored), so they can't be used to probe or lock out a phone; max 300 NEW per run answers 409 `RUN_FULL` openly (the form tells the customer to call), so a flood can't silently swallow real requests; control/bidi-override characters are stripped from free text. Staff work them at `/[locale]/admin/parcel-requests` (filter by run/status, status NEW/CONFIRMED(shown as "Записано")/CANCELLED, pickup date, delete for GDPR/spam). Open parcel requests also block deleting a run.
 - **ScheduleRun dates auto-derive from one date.** The corridor's 4 phases follow a fixed offset from the parcels departure date: cutoff = `parcelsDate - 1d`, passengers = `parcelsDate + 2d`, destination start = `passengers + 2d`, destination end = `start + 3d`, return = destination end. `POST /admin/schedule-runs` only requires `month`, `number`, `parcelsDate` — the rest are computed server-side (`AdminService.createScheduleRun`) unless explicitly overridden in the same request. `PATCH /admin/schedule-runs/:id` sets fields as given, no re-derivation (for correcting a typo'd date without recomputing the others).
 
 ---
@@ -283,13 +282,11 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 | GET | `/payments/:id` | JWT | 🔲 deferred |
 | GET | `/payments` | admin | 🔲 Phase 4 |
 
-### Vehicles & GPS `/api/vehicles`
+### Vehicles `/api/vehicles`
 | Method | Endpoint | Auth | Status |
 |---|---|---|---|
 | GET | `/vehicles` | admin | 🔲 Phase 4 |
 | POST | `/vehicles` | admin | 🔲 Phase 4 |
-| PATCH | `/vehicles/:id/location` | driver | 🔲 Phase 4 |
-| GET | `/vehicles/:id/location` | public | 🔲 Phase 4 |
 
 ### Admin `/api/admin`
 | Method | Endpoint | Auth | Status |
@@ -298,13 +295,8 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 | PATCH | `/admin/users/:id/role` | admin | 🔲 Phase 4 |
 | GET | `/admin/users` | admin | ✅ built (paginated `page`/`limit`, clamped 1–10000 / 1–100; `q` = space-separated words, each must match email/first/last name (case-insensitive) or phone) |
 
-### WebSocket — GPS (Phase 4)
-| Event | Direction | Payload |
-|---|---|---|
-| `join-trip` | client → server | `{ tripId }` |
-| `location-update` | driver → server | `{ tripId, lat, lng, timestamp }` |
-| `trip-location` | server → passengers | `{ lat, lng, timestamp }` |
-| `trip-status` | server → room | `{ status: TripStatus }` |
+### WebSocket — GPS
+Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 
 ---
 
@@ -322,7 +314,7 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 - `/[locale]/parcels` — live price calculator + order form (auth-gated) + my parcels list
 
 - `/[locale]/(driver)/driver` — driver's trip list + status management
-- `/[locale]/(driver)/driver/trips/[id]` — passengers list + GPS broadcast button
+- `/[locale]/(driver)/driver/trips/[id]` — passengers list
 - `/[locale]/(admin)/admin` — stats dashboard (users/trips/bookings/parcels/revenue)
 - `/[locale]/(admin)/admin/users` — user list (server-paginated, debounced search, total count) + role management
 - `/[locale]/(admin)/admin/trips` — trip list + create + status management
@@ -391,13 +383,14 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 
 ### Phase 4 ✅ Complete (partial)
 - Driver dashboard + trip management (`/driver/trips`)
-- Driver trip detail: passengers list + GPS broadcast via WebSocket
-- GPS broadcasting via WebSocket (Socket.io gateway at `/gps`), Redis position storage (graceful fallback if Redis unavailable)
+- Driver trip detail: passengers list
+- GPS tracking (Socket.io gateway + Redis) was built here and **removed 2026-12-10** (not needed yet, and it had no auth). Rebuild with JWT auth on the handshake if it comes back
 - Admin panel: stats dashboard, user management (role changes), trip management (create + status), parcel overview
 - Vehicle management API (CRUD, driver/admin roles)
 - `DELETE /users/me` — GDPR account deletion
-- `helmet()` security headers on all routes
-- `@nestjs/throttler` — bound globally via `APP_GUARD` at 200 req/min, stricter 5 req/min on `/auth/*`. `@SkipThrottle()` exempts authenticated role-gated controllers where bursty legitimate use is expected (`admin`, `driver`, `vehicles` — GPS pings, `users`); public/write endpoints flagged in a 2026-10-25 audit (`trips`, `routes`, `schedule-runs`, `bookings`, `parcels`) are not exempted
+- `helmet()` security headers on all API routes; the web app sets its own (CSP, `frame-ancestors 'none'`, nosniff, HSTS, etc.) in `apps/web/next.config.mjs`, where the Next image optimizer is also off (`images.unoptimized`, no page uses `next/image`)
+- **Unsafe config refuses to boot:** `apps/api/src/config/env-check.ts` (`assertSafeEnv`, called in `main.ts`) stops the API if `JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET` are missing, and on a deployed server (`NODE_ENV=production` or Railway's `RAILWAY_ENVIRONMENT[_NAME]`) also if a secret is under 32 chars or starts with `change-me`, or if `THROTTLE_DISABLED`/`MAIL_LOG_TO_CONSOLE` is `true`. There is no JWT secret fallback
+- `@nestjs/throttler` — bound globally via `APP_GUARD` at 200 req/min, stricter 5 req/min on `/auth/*`. `@SkipThrottle()` exempts authenticated role-gated controllers where bursty legitimate use is expected (`admin`, `driver`, `vehicles`, `users`); public/write endpoints flagged in a 2026-10-25 audit (`trips`, `routes`, `schedule-runs`, `bookings`, `parcels`) are not exempted
 - E2E tests (Playwright, `e2e/`): auth, booking flow, booking requests, admin parcels, i18n, parcels, trips, UI, password reset. Test accounts are always `e2e_…@test.com`; `e2e/global-teardown.ts` deletes them (GDPR-style cascade via `deleteE2eUsers`) after every run, so keep new test emails on that pattern. `e2e/helpers/db.ts` throws unless `DATABASE_URL`'s host is local (`localhost`/`127.0.0.1`/`::1`/`postgres`), so the suite can never promote or delete users on a remote DB. Run with `pnpm test:e2e` (reuses running dev servers). Needs `THROTTLE_DISABLED="true"` in `apps/api/.env`, otherwise the 5/min auth limit fails registration/login tests. The seed creates schedule runs relative to the day it runs (2 past, 1 in progress, 3 upcoming), so re-seed if the local DB is older than ~5 weeks or the booking-request tests can't find an upcoming run. `e2e/helpers/db.ts` writes reset tokens straight to the DB (the suite can't read emails). Only `@playwright/test` is a dependency — adding the bare `playwright` package at a different version breaks the runner ("did not expect test.describe() to be called here")
 - SEO: `sitemap.ts` (all locale × static paths), `robots.ts`, JSON-LD (TravelAgency) in layout
 - Privacy policy page `/[locale]/privacy`
@@ -438,7 +431,6 @@ Identified via audit (2026-03-22). 107 issues across all pages.
 
 #### Low / Polish ✅ Done (2026-03-23)
 - [x] NProgress bar — `nextjs-toploader` installed, amber (#f59e0b) 3px bar, no spinner, added to root layout
-- [x] GPS connecting state — `gpsConnecting` state; button turns grey with "⟳ Connecting..." while socket connects; `connect_error` shows error toast
 - [x] PDF download loading state — `downloading` state per booking; button shows tc('loading') and is disabled while fetching; error toast on failure
 - [x] Trip times timezone — added `timeZoneName: 'short'` to trips and booking pages; also fixed locale to use intlLocale map
 - [x] Long city names truncation — `truncate max-w-[120px]` with `title` tooltip on from/to/driver cells in admin trips; `truncate max-w-xs` on driver dashboard cards

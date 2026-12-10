@@ -1,8 +1,10 @@
-import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
+import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Response } from 'express';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger('HttpExceptionFilter');
+
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -26,6 +28,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
       } else if (typeof res === 'string') {
         message = res;
       }
+    } else {
+      // Unexpected errors used to vanish here; log them so they show up in the Railway logs.
+      // The client still gets only the generic message, never the stack.
+      this.logger.error(exception instanceof Error ? exception.stack ?? exception.message : String(exception));
     }
 
     response.status(status).json({ error: { code, message } });

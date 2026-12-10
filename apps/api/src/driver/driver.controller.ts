@@ -1,6 +1,7 @@
 import { Controller, Get, Patch, Param, Body, UseGuards } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import { DriverService } from './driver.service';
+import { TripStatusDto } from '../common/dto/trip-status.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -27,8 +28,8 @@ export class DriverController {
   updateTripStatus(
     @CurrentUser() user: { id: string },
     @Param('id') id: string,
-    @Body('status') status: string,
+    @Body() dto: TripStatusDto,
   ) {
-    return this.driverService.updateTripStatus(user.id, id, status);
+    return this.driverService.updateTripStatus(user.id, id, dto.status);
   }
 }
