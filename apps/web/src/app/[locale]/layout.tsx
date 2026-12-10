@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import '../globals.css';
@@ -18,21 +18,23 @@ import Footer from '@/components/layout/Footer';
 import CookieBanner from '@/components/CookieBanner';
 import { ToastProvider } from '@/components/Toast';
 import NextTopLoader from 'nextjs-toploader';
+import MobileActionBar from '@/components/layout/MobileActionBar';
+import { BASE_URL } from '@/lib/seo';
 
 const locales = ['uk', 'no', 'sv', 'pl'];
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-
-export const metadata: Metadata = {
-  title: 'TransUA — Ukraine ↔ Norway / Sweden',
-  description: 'Book bus trips and send parcels between Ukraine and Scandinavia. Routes: Kyiv → Oslo, Lviv → Stockholm, Odessa → Bergen.',
-  metadataBase: new URL(BASE_URL),
-  openGraph: {
-    title: 'TransUA — Ukraine ↔ Norway / Sweden',
-    description: 'Book bus trips and send parcels between Ukraine and Scandinavia.',
-    type: 'website',
-  },
-};
+// Site-wide defaults in the visitor's language. Canonical/hreflang are per page (see lib/seo.ts),
+// set only in the layouts of indexable pages, so no page inherits another page's canonical.
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'meta' });
+  return {
+    metadataBase: new URL(BASE_URL),
+    title: { default: t('homeTitle'), template: '%s · TransUA' },
+    description: t('homeDescription'),
+    openGraph: { siteName: 'TransUA', type: 'website', title: t('homeTitle'), description: t('homeDescription') },
+  };
+}
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -58,10 +60,6 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={fontVars}>
       <head>
-        <meta name="description" content={metadata.description ?? ''} />
-        <meta property="og:title" content={(metadata.title as string) ?? 'TransUA'} />
-        <meta property="og:description" content={metadata.description ?? ''} />
-        <meta property="og:type" content="website" />
         <link rel="icon" href="/favicon.svg" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
@@ -73,6 +71,7 @@ export default async function LocaleLayout({
             <Navbar />
             <main id="main-content" className="flex-1">{children}</main>
             <Footer />
+            <MobileActionBar />
             <CookieBanner />
           </ToastProvider>
         </NextIntlClientProvider>

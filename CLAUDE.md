@@ -97,7 +97,7 @@ Project agents live in `.claude/agents/`: `developer`, `code-reviewer`, `tester`
 - Booking pages redirect to login immediately on load if not authenticated
 - Design system: see **Design System** section below (redesigned to "Nordic Blue" — minimal Scandinavian SaaS)
 - `/[locale]/trips` reflects how the route actually operates: a recurring Ukraine ↔ Norway courier+passenger cycle published a couple of months ahead (no per-seat/per-hour booking exists for it). The schedule is DB-backed (`ScheduleRun` model, see below) and managed at `/[locale]/admin/schedule-runs` — the public page fetches `GET /schedule-runs` on load. The `Trip`/booking/seat-picker model still exists and is unchanged (`GET /trips`, `/trips/:id`, seat picker) but is no longer surfaced through a public search page.
-- **Booking a run = a request, not a booking.** The corridor has no seat map or fixed price, so each run on `/trips` with a passenger leg still ahead shows "Book a seat" → `/[locale]/book/[runId]` (auth-gated) → `POST /booking-requests` creates a `BookingRequest` (status NEW). Staff call the customer back and set CONFIRMED/CANCELLED at `/[locale]/admin/booking-requests`. A run with open (NEW/CONFIRMED) requests can't be deleted (409 `SCHEDULE_RUN_HAS_REQUESTS`); cancelled requests are deleted with it.
+- **Booking a run = a request, not a booking, no account needed.** The corridor has no seat map or fixed price, so each run on `/trips` with a passenger leg still ahead shows "Book a seat" → `/[locale]/book/[runId]` (public since 2026-12-10; a signed-in user just gets name/phone prefilled) → `POST /booking-requests` creates a `BookingRequest` (status NEW) with its own `contactName` and phone; `userId` is set only when a valid JWT came along (`OptionalJwtAuthGuard`), so `DELETE /users/me` still erases a signed-in user's requests. Anti-spam: 5 req/min and 20/day per IP (shared opt-in `daily` throttler), hidden `website` honeypot and max 3 NEW per phone per run answer with a fake success (`{ id: null }`, nothing stored); max 300 NEW per run answers 409 `RUN_FULL` (visible, so real customers are told to call); control/bidi characters stripped (`common/transforms.ts`). Staff call the customer back and set CONFIRMED/CANCELLED at `/[locale]/admin/booking-requests`. A run with open (NEW/CONFIRMED) requests can't be deleted (409 `SCHEDULE_RUN_HAS_REQUESTS`); cancelled requests are deleted with it.
 - **Parcel pickup requests, no account needed.** Replaces requests customers used to send over Viber. `/[locale]/parcels/request?run=<id>` (public, linked from each open run on `/trips` and from `/parcels`) → `POST /parcel-requests` creates a `ParcelRequest` (NEW) with its own name/phone(s)/pickup address, no user link and no price (staff agree it by phone). Window per run: `TO_NORWAY` (picked up in Ukraine) until `parcelsCutoff`, `TO_UKRAINE` (picked up in Norway) until `destinationEnd`; later → 400 `RUN_CLOSED`. Anti-spam: 5 req/min per IP; max 20/day per IP (the opt-in `daily` throttler in `app.module.ts`); hidden `website` honeypot and max 3 NEW per phone per run answer with a fake success (`{ id: null }`, nothing stored), so they can't be used to probe or lock out a phone; max 300 NEW per run answers 409 `RUN_FULL` openly (the form tells the customer to call), so a flood can't silently swallow real requests; control/bidi-override characters are stripped from free text. Staff work them at `/[locale]/admin/parcel-requests` (filter by run/status, status NEW/CONFIRMED(shown as "Записано")/CANCELLED, pickup date, delete for GDPR/spam). Open parcel requests also block deleting a run.
 - **ScheduleRun dates auto-derive from one date.** The corridor's 4 phases follow a fixed offset from the parcels departure date: cutoff = `parcelsDate - 1d`, passengers = `parcelsDate + 2d`, destination start = `passengers + 2d`, destination end = `start + 3d`, return = destination end. `POST /admin/schedule-runs` only requires `month`, `number`, `parcelsDate` — the rest are computed server-side (`AdminService.createScheduleRun`) unless explicitly overridden in the same request. `PATCH /admin/schedule-runs/:id` sets fields as given, no re-derivation (for correcting a typo'd date without recomputing the others).
 
@@ -163,7 +163,7 @@ model ScheduleRun {
 enum TravelDirection { TO_NORWAY, TO_UKRAINE }   // = run.passengersDate / run.returnDate
 enum BookingRequestStatus { NEW, CONFIRMED, CANCELLED }
 model BookingRequest {
-  id, scheduleRunId (onDelete: Restrict), userId (onDelete: Cascade)
+  id, scheduleRunId (onDelete: Restrict), userId? (onDelete: Cascade, legacy), contactName?
   direction, passengers (1–8), fromCity, toCity, phone, comment?, status, createdAt
 }
 model ParcelRequest {   // public, no user link
@@ -244,9 +244,10 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 ### Booking Requests `/api/booking-requests`, `/api/admin/booking-requests`
 | Method | Endpoint | Auth | Status |
 |---|---|---|---|
-| POST | `/booking-requests` | JWT | ✅ built (`scheduleRunId`, `direction`, `passengers`, `fromCity`, `toCity`, `phone`, `comment?`; `RUN_DEPARTED` if that leg has left; anti-spam: 5 req/min throttle + max 3 NEW requests per user per run → 409 `TOO_MANY_PENDING_REQUESTS`) |
+| POST | `/booking-requests` | public | ✅ built (`scheduleRunId`, `direction`, `passengers`, `contactName`, `fromCity`, `toCity`, `phone`, `comment?`, honeypot `website?`; `RUN_DEPARTED` if that leg has left; returns only `{ id }`; anti-spam as in Architecture Decisions) |
 | GET | `/admin/booking-requests` | admin | ✅ built (paginated, newest first, includes run + user; `limit` clamped to 1–100) |
 | PATCH | `/admin/booking-requests/:id/status` | admin | ✅ built (`NEW`/`CONFIRMED`/`CANCELLED`) |
+| DELETE | `/admin/booking-requests/:id` | admin | ✅ built (GDPR/spam: public requests are not tied to an account, so `DELETE /users/me` doesn't reach them) |
 
 ### Parcel Requests `/api/parcel-requests`, `/api/admin/parcel-requests`
 | Method | Endpoint | Auth | Status |
@@ -302,7 +303,7 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 ## Frontend Pages
 
 ### Built ✅
-- `/[locale]` — Scandinavian hero with Sprinter van SVG, route cards, features strip, CTA
+- `/[locale]` (`app/[locale]/(home)/page.tsx`) — Scandinavian hero with Sprinter van SVG, route cards, features strip, CTA
 - `/[locale]/login` — login form
 - `/[locale]/register` — register form
 - `/[locale]/forgot-password` — request reset link (linked from login); `/[locale]/reset-password?token=` — set new password
@@ -319,8 +320,10 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 - `/[locale]/(admin)/admin/trips` — trip list + create + status management
 - `/[locale]/(admin)/admin/parcels` — parcel overview + inline status select (any status, incl. backwards, as an admin override)
 - `/[locale]/(admin)/admin/schedule-runs` — manage the published `/trips` schedule: list + create (month/number/parcelsDate only, other 4 dates auto-derived) + inline edit + delete
-- `/[locale]/(admin)/admin/booking-requests` — passenger requests from `/book/[runId]`: server-paginated table with inline status select
-- `/[locale]/book/[runId]` — booking request form for a schedule run (direction, passengers, cities, phone, comment); linked from each run on `/trips`
+- `/[locale]/(admin)/admin/booking-requests` — passenger requests from `/book/[runId]`: server-paginated table with inline status select + delete
+- `/[locale]/book/[runId]` — public booking request form for a schedule run (direction, passengers, name, cities, phone, comment); linked from each run on `/trips` and the home page's next-run card
+- Mobile: `components/layout/MobileActionBar` pins Seat / Parcel / Call to the bottom of the screen on home, `/trips`, `/parcels` (hidden on forms, auth, cabinet, admin)
+- SEO: `lib/seo.ts` `pageMetadata()` gives localized title/description (`meta.*` messages), canonical and hreflang per locale; used by the `(home)`, `trips` and `parcels/request` layouts only (the `[locale]` layout sets site-wide title/description, never a canonical, so no page inherits another's). `trips/[id]` and `book/[runId]` are noindex. Nav/footer "Parcels" links go to the public `/parcels/request` form
 - `/[locale]/parcels/request` — public parcel pickup request form (`?run=` preselects a run); linked from `/trips` runs and `/parcels`
 - `/[locale]/(admin)/admin/parcel-requests` — parcel pickup requests: run/status filters, inline status + pickup date, delete
 - `/[locale]/privacy` — privacy policy (GDPR)

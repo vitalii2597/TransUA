@@ -10,7 +10,11 @@
     "logout": "Logg ut",
     "callUs": "Ring oss",
     "chatViber": "Skriv på Viber",
-    "chatTelegram": "Skriv på Telegram"
+    "chatTelegram": "Skriv på Telegram",
+    "quickActions": "Hurtighandlinger",
+    "barSeat": "Sete",
+    "barParcel": "Pakke",
+    "barCall": "Ring"
   },
   "auth": {
     "login": "Logg inn",
@@ -335,7 +339,9 @@
     "runDeparted": "Denne avgangen har allerede gått — velg en annen.",
     "invalidPhone": "Ugyldig telefonnummer",
     "required": "Påkrevd felt",
-    "tooManyPending": "Du har allerede forespørsler på denne avgangen som venter på bekreftelse — vi ringer deg."
+    "contactName": "Navnet ditt",
+    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne reisen.",
+    "runFull": "Det er for mange forespørsler på denne avgangen nå. Ring oss, så ordner vi det."
   },
   "parcelRequest": {
     "eyebrow": "Pakkeforespørsel",
@@ -369,5 +375,13 @@
     "required": "Påkrevd felt",
     "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne pakken.",
     "privacyLink": "Personvernerklæring"
+  },
+  "meta": {
+    "homeTitle": "TransUA: buss og pakker Ukraina ↔ Norge, Sverige",
+    "homeDescription": "Månedlige turer Ukraina ↔ Norge fra dør til dør. Bestill sete eller pakkehenting på nett, betal kontant til sjåføren, ingen forskuddsbetaling.",
+    "tripsTitle": "Rutetabell Ukraina ↔ Norge",
+    "tripsDescription": "Oppdatert rutetabell: datoer for pakker, avreise og retur. Bestill sete på et minutt, uten registrering.",
+    "parcelRequestTitle": "Henting av pakke Ukraina ↔ Norge",
+    "parcelRequestDescription": "Send en forespørsel om henting av pakke hjemme, uten registrering. Vi ringer deg og avtaler dato og pris."
   }
 }

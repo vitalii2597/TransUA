@@ -247,6 +247,14 @@ export class AdminService {
     return { data: updated, error: null };
   }
 
+  // GDPR erasure and spam cleanup: booking requests are public, so staff need a way to remove one.
+  async deleteBookingRequest(id: string) {
+    const existing = await this.prisma.bookingRequest.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException({ code: 'BOOKING_REQUEST_NOT_FOUND', message: 'Booking request not found' });
+    await this.prisma.bookingRequest.delete({ where: { id } });
+    return { data: { id }, error: null };
+  }
+
   async getParcelRequests(page = 1, limit = 20, filter: { runId?: string; status?: string } = {}) {
     ({ page, limit } = clampPaging(page, limit));
     const skip = (page - 1) * limit;

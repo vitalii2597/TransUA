@@ -62,7 +62,7 @@ export default function Navbar() {
           {/* Desktop nav */}
           <nav className="hidden items-center gap-1 md:flex">
             <Link href={`/${locale}/trips`} className={linkCls}>{t('trips')}</Link>
-            <Link href={`/${locale}/parcels`} className={linkCls}>{t('parcels')}</Link>
+            <Link href={`/${locale}/parcels/request`} className={linkCls}>{t('parcels')}</Link>
             {authed && <Link href={`/${locale}/bookings`} className={linkCls}>{t('bookings')}</Link>}
             {authed && <Link href={`/${locale}/dashboard`} className={linkCls}>{t('dashboard')}</Link>}
 
@@ -154,7 +154,7 @@ export default function Navbar() {
         <div className="border-t border-slate-200 bg-white md:hidden">
           <Container className="space-y-1 py-3">
             <Link href={`/${locale}/trips`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('trips')}</Link>
-            <Link href={`/${locale}/parcels`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('parcels')}</Link>
+            <Link href={`/${locale}/parcels/request`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('parcels')}</Link>
             {authed ? (
               <>
                 <Link href={`/${locale}/bookings`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('bookings')}</Link>
