@@ -253,9 +253,6 @@
     "phone": "Telefon",
     "updateStatus": "Aktualizuj status",
     "noTrips": "Nie masz przypisanych przejazdów",
-    "broadcastGps": "Nadawaj GPS",
-    "stopGps": "Zatrzymaj GPS",
-    "gpsActive": "GPS aktywny",
     "confirmAdvance": "Zmienić status podróży?"
   },
   "cookie": {
@@ -366,7 +363,8 @@
     "backToSchedule": "Do rozkładu",
     "noRuns": "Obecnie nie ma kursów otwartych na zgłoszenia. Sprawdź rozkład później.",
     "runClosed": "Zgłoszenia na ten kurs są już zamknięte, wybierz inny.",
-    "tooManyAttempts": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
+    "runFull": "Zgłoszenia online na ten kurs są chwilowo wstrzymane. Zadzwoń do nas, a wszystko zapiszemy.",
+    "tooManyAttempts": "Zbyt wiele prób. Spróbuj później lub zadzwoń do nas.",
     "invalidPhone": "Nieprawidłowy numer telefonu",
     "required": "Pole wymagane",
     "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej paczki.",

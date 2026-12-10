@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength, IsOptional, IsIn } from 'class-validator';
+import { IsEmail, IsString, MinLength, MaxLength, IsOptional, IsIn } from 'class-validator';
 
 export class ForgotPasswordDto {
   @IsEmail()
@@ -13,6 +13,7 @@ export class ResetPasswordDto {
   @IsString() @MinLength(1)
   token!: string;
 
-  @IsString() @MinLength(8)
+  // bcrypt ignores everything past 72 bytes; cap well above any real password.
+  @IsString() @MinLength(8) @MaxLength(128)
   password!: string;
 }

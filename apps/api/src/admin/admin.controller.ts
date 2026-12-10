@@ -7,6 +7,7 @@ import { CreateScheduleRunDto } from './dto/create-schedule-run.dto';
 import { UpdateScheduleRunDto } from './dto/update-schedule-run.dto';
 import { PatchBookingRequestStatusDto } from './dto/patch-booking-request-status.dto';
 import { PatchParcelRequestDto } from './dto/patch-parcel-request.dto';
+import { TripStatusDto } from '../common/dto/trip-status.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -45,8 +46,8 @@ export class AdminController {
   }
 
   @Patch('trips/:id/status')
-  patchTripStatus(@Param('id') id: string, @Body('status') status: string) {
-    return this.adminService.patchTripStatus(id, status);
+  patchTripStatus(@Param('id') id: string, @Body() dto: TripStatusDto) {
+    return this.adminService.patchTripStatus(id, dto.status);
   }
 
   @Get('parcels')

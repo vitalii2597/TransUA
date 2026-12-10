@@ -4,9 +4,12 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import helmet from 'helmet';
+import { assertSafeEnv } from './config/env-check';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // After create: ConfigModule has loaded .env into process.env by now.
+  assertSafeEnv();
 
   // Hosted (Railway), requests arrive via one reverse-proxy hop. Without this, req.ip is
   // the proxy's address and the global ThrottlerGuard counts every client as one.

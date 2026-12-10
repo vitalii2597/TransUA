@@ -253,9 +253,6 @@
     "phone": "Telefon",
     "updateStatus": "Oppdater status",
     "noTrips": "Du har ingen tildelte turer",
-    "broadcastGps": "Start GPS",
-    "stopGps": "Stopp GPS",
-    "gpsActive": "GPS aktiv",
     "confirmAdvance": "Endre reisestatus?"
   },
   "cookie": {
@@ -366,7 +363,8 @@
     "backToSchedule": "Til rutetabellen",
     "noRuns": "Det er ingen turer åpne for forespørsler nå. Sjekk rutetabellen senere.",
     "runClosed": "Forespørsler for denne turen er stengt, velg en annen.",
-    "tooManyAttempts": "For mange forsøk. Vent et minutt og prøv igjen.",
+    "runFull": "Vi tar midlertidig ikke imot nettforespørsler for denne turen. Ring oss, så noterer vi det.",
+    "tooManyAttempts": "For mange forsøk. Prøv igjen senere eller ring oss.",
     "invalidPhone": "Ugyldig telefonnummer",
     "required": "Påkrevd felt",
     "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne pakken.",

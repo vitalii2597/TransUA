@@ -13,7 +13,8 @@ export class RegisterDto {
   @IsEmail()
   email!: string;
 
-  @IsString() @MinLength(8)
+  // bcrypt ignores everything past 72 bytes; cap well above any real password.
+  @IsString() @MinLength(8) @MaxLength(128)
   password!: string;
 
   @IsOptional() @IsIn(['uk', 'no', 'sv', 'pl'])
