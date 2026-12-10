@@ -102,3 +102,21 @@ export function groupByMonth(runs: Run[]) {
   }
   return groups;
 }
+
+export type ParcelDirection = 'TO_NORWAY' | 'TO_UKRAINE';
+
+// Last day a parcel pickup request is accepted for a run, per direction: from Ukraine
+// until the drop-off cutoff, from Norway until the last day at the destination.
+// Mirrors ParcelRequestsService on the API.
+export function parcelLastDay(run: Run, direction: ParcelDirection): string {
+  if (direction === 'TO_NORWAY') {
+    const p = run.phases.find((x) => x.type === 'parcels')!;
+    return p.cutoff ?? p.date;
+  }
+  const d = run.phases.find((x) => x.type === 'destination')!;
+  return d.endDate ?? d.date;
+}
+
+export function isParcelOpen(run: Run, direction: ParcelDirection, today: Date): boolean {
+  return today.getTime() <= startOfDay(parseLocalDate(parcelLastDay(run, direction))).getTime();
+}

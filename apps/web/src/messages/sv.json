@@ -162,7 +162,8 @@
     "returnDeparture": "Retur till Ukraina",
     "parcelCutoff": "Vi tar emot paket till och med {date}",
     "completed": "Genomförd",
-    "bookSeat": "Boka plats"
+    "bookSeat": "Boka plats",
+    "requestParcel": "Beställ paketupphämtning"
   },
   "bookings": {
     "title": "Mina bokningar",
@@ -233,7 +234,15 @@
     "statusNew": "Ny",
     "statusConfirmed": "Bekräftad",
     "statusCancelled": "Avbokad",
-    "searchUsers": "Sök på namn, e-post eller telefon"
+    "searchUsers": "Sök på namn, e-post eller telefon",
+    "parcelRequests": "Paketförfrågningar",
+    "statusScheduled": "Inbokad",
+    "allRuns": "Alla resor",
+    "allStatuses": "Alla statusar",
+    "pickupAddress": "Hämtadress",
+    "pickupDate": "Hämtdatum",
+    "confirmDeleteRequest": "Radera denna förfrågan permanent?",
+    "deleteRequest": "Radera förfrågan"
   },
   "driver": {
     "title": "Förarens panel",
@@ -286,7 +295,10 @@
     "DELIVERED": "Levererad",
     "RETURNED": "Returnerad",
     "weightTooHigh": "Vikten överstiger 50 kg — kontakta oss per telefon",
-    "maxWeight": "Max vikt: 50 kg. Mer — kontakta oss per telefon."
+    "maxWeight": "Max vikt: 50 kg. Mer — kontakta oss per telefon.",
+    "pickupCtaTitle": "Vi hämtar paketet hos dig",
+    "pickupCtaText": "Skicka en förfrågan för nästa resa utan att registrera dig. Vi ringer för att komma överens om hämtdag och pris.",
+    "pickupCtaButton": "Skicka förfrågan"
   },
   "footer": {
     "tagline": "Bussar och paket mellan Ukraina och Skandinavien.",
@@ -327,5 +339,37 @@
     "invalidPhone": "Ogiltigt telefonnummer",
     "required": "Obligatoriskt fält",
     "tooManyPending": "Du har redan förfrågningar på den här avgången som väntar på bekräftelse — vi ringer dig."
+  },
+  "parcelRequest": {
+    "eyebrow": "Paketförfrågan",
+    "title": "Upphämtning av paket",
+    "subtitle": "Skicka en förfrågan, ingen registrering behövs. Vi ringer för att komma överens om hämtdag och pris.",
+    "direction": "Varifrån skickar du",
+    "fromNorway": "Från Norge till Ukraina",
+    "fromUkraine": "Från Ukraina till Norge",
+    "fromNorwayHint": "Vi hämtar på en adress i Norge",
+    "fromUkraineHint": "Vi hämtar på en adress i Ukraina",
+    "noRunsDirection": "Inga öppna resor just nu",
+    "run": "Resa",
+    "until": "Förfrågningar tas emot till och med {date}",
+    "senderName": "Ditt namn",
+    "phone": "Telefon",
+    "extraPhone": "Extra telefon (valfritt)",
+    "pickupAddress": "Hämtadress",
+    "pickupPlaceholderNo": "t.ex. Ringgata 6, 1890 Rakkestad",
+    "pickupPlaceholderUa": "t.ex. Kyiv, Khreshchatyk 1",
+    "comment": "Kommentar (valfritt)",
+    "commentPlaceholder": "Vad paketet innehåller, ungefärlig vikt, mottagare i Ukraina…",
+    "submit": "Skicka förfrågan",
+    "successTitle": "Förfrågan skickad",
+    "successText": "Vi ringer {phone} för att komma överens om hämtdag.",
+    "backToSchedule": "Till tidtabellen",
+    "noRuns": "Det finns inga resor öppna för förfrågningar just nu. Kolla tidtabellen senare.",
+    "runClosed": "Förfrågningar för denna resa är stängda, välj en annan.",
+    "tooManyAttempts": "För många försök. Vänta en minut och försök igen.",
+    "invalidPhone": "Ogiltigt telefonnummer",
+    "required": "Obligatoriskt fält",
+    "privacyNote": "Dina kontaktuppgifter används bara för att kontakta dig om detta paket.",
+    "privacyLink": "Integritetspolicy"
   }
 }

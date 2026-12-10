@@ -121,3 +121,62 @@ export async function deleteE2eUsers(): Promise<number> {
     await prisma.$disconnect();
   }
 }
+
+export interface E2eRunDates {
+  parcelsDate: Date;
+  parcelsCutoff: Date;
+  passengersDate: Date;
+  destinationStart: Date;
+  destinationEnd: Date;
+  returnDate: Date;
+}
+
+/**
+ * Inserts a schedule run straight in the DB and returns its id. Lets a spec build runs whose
+ * parcel windows are open or closed relative to today, independent of the seeded (past) schedule.
+ * Pair with `deleteScheduleRuns` for cleanup.
+ */
+export async function createScheduleRun(month: string, number: number, dates: E2eRunDates): Promise<string> {
+  const prisma = new PrismaClient();
+  try {
+    const run = await prisma.scheduleRun.create({ data: { month, number, ...dates } });
+    return run.id;
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/** Deletes the given schedule runs plus any booking/parcel requests on them (Restrict FKs) — test cleanup. */
+export async function deleteScheduleRuns(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const prisma = new PrismaClient();
+  try {
+    await prisma.$transaction([
+      prisma.parcelRequest.deleteMany({ where: { scheduleRunId: { in: ids } } }),
+      prisma.bookingRequest.deleteMany({ where: { scheduleRunId: { in: ids } } }),
+      prisma.scheduleRun.deleteMany({ where: { id: { in: ids } } }),
+    ]);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/** Returns the parcel requests stored for a run, oldest first. */
+export async function getParcelRequestsByRun(scheduleRunId: string): Promise<any[]> {
+  const prisma = new PrismaClient();
+  try {
+    return await prisma.parcelRequest.findMany({ where: { scheduleRunId }, orderBy: { createdAt: 'asc' } });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/** Returns whether a schedule run row still exists. */
+export async function scheduleRunExists(id: string): Promise<boolean> {
+  const prisma = new PrismaClient();
+  try {
+    return (await prisma.scheduleRun.count({ where: { id } })) > 0;
+  } finally {
+    await prisma.$disconnect();
+  }
+}

@@ -162,7 +162,8 @@
     "returnDeparture": "Powrót na Ukrainę",
     "parcelCutoff": "Przyjmujemy paczki do {date} włącznie",
     "completed": "Zakończony",
-    "bookSeat": "Zarezerwuj miejsce"
+    "bookSeat": "Zarezerwuj miejsce",
+    "requestParcel": "Zgłoś odbiór paczki"
   },
   "bookings": {
     "title": "Moje rezerwacje",
@@ -233,7 +234,15 @@
     "statusNew": "Nowe",
     "statusConfirmed": "Potwierdzone",
     "statusCancelled": "Anulowane",
-    "searchUsers": "Szukaj po imieniu, e-mailu lub telefonie"
+    "searchUsers": "Szukaj po imieniu, e-mailu lub telefonie",
+    "parcelRequests": "Zgłoszenia paczek",
+    "statusScheduled": "Zaplanowane",
+    "allRuns": "Wszystkie kursy",
+    "allStatuses": "Wszystkie statusy",
+    "pickupAddress": "Adres odbioru",
+    "pickupDate": "Data odbioru",
+    "confirmDeleteRequest": "Usunąć to zgłoszenie na stałe?",
+    "deleteRequest": "Usuń zgłoszenie"
   },
   "driver": {
     "title": "Panel kierowcy",
@@ -286,7 +295,10 @@
     "DELIVERED": "Dostarczona",
     "RETURNED": "Zwrócona",
     "weightTooHigh": "Waga przekracza 50 kg — skontaktuj się z nami telefonicznie",
-    "maxWeight": "Maks. waga: 50 kg. Więcej — skontaktuj się telefonicznie."
+    "maxWeight": "Maks. waga: 50 kg. Więcej — skontaktuj się telefonicznie.",
+    "pickupCtaTitle": "Odbierzemy paczkę spod Twojego adresu",
+    "pickupCtaText": "Złóż zgłoszenie na najbliższy kurs bez rejestracji. Zadzwonimy, aby ustalić dzień odbioru i cenę.",
+    "pickupCtaButton": "Złóż zgłoszenie"
   },
   "footer": {
     "tagline": "Autobusy i paczki między Ukrainą a Skandynawią.",
@@ -327,5 +339,37 @@
     "invalidPhone": "Nieprawidłowy numer telefonu",
     "required": "Pole wymagane",
     "tooManyPending": "Masz już zgłoszenia na ten kurs oczekujące na potwierdzenie — zadzwonimy do Ciebie."
+  },
+  "parcelRequest": {
+    "eyebrow": "Zgłoszenie paczki",
+    "title": "Odbiór paczki",
+    "subtitle": "Złóż zgłoszenie, rejestracja nie jest potrzebna. Zadzwonimy, aby ustalić dzień odbioru i cenę.",
+    "direction": "Skąd wysyłasz",
+    "fromNorway": "Z Norwegii do Ukrainy",
+    "fromUkraine": "Z Ukrainy do Norwegii",
+    "fromNorwayHint": "Odbierzemy spod adresu w Norwegii",
+    "fromUkraineHint": "Odbierzemy spod adresu w Ukrainie",
+    "noRunsDirection": "Brak otwartych kursów",
+    "run": "Kurs",
+    "until": "Zgłoszenia przyjmujemy do {date} włącznie",
+    "senderName": "Twoje imię",
+    "phone": "Telefon",
+    "extraPhone": "Dodatkowy telefon (opcjonalnie)",
+    "pickupAddress": "Adres odbioru",
+    "pickupPlaceholderNo": "np. Ringgata 6, 1890 Rakkestad",
+    "pickupPlaceholderUa": "np. Kijów, ul. Chreszczatyk 1",
+    "comment": "Komentarz (opcjonalnie)",
+    "commentPlaceholder": "Zawartość paczki, przybliżona waga, odbiorca w Ukrainie…",
+    "submit": "Wyślij zgłoszenie",
+    "successTitle": "Zgłoszenie wysłane",
+    "successText": "Zadzwonimy pod {phone}, aby ustalić dzień odbioru.",
+    "backToSchedule": "Do rozkładu",
+    "noRuns": "Obecnie nie ma kursów otwartych na zgłoszenia. Sprawdź rozkład później.",
+    "runClosed": "Zgłoszenia na ten kurs są już zamknięte, wybierz inny.",
+    "tooManyAttempts": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
+    "invalidPhone": "Nieprawidłowy numer telefonu",
+    "required": "Pole wymagane",
+    "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej paczki.",
+    "privacyLink": "Polityka prywatności"
   }
 }

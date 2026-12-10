@@ -1,10 +1,11 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { PatchRoleDto } from './dto/patch-role.dto';
 import { CreateScheduleRunDto } from './dto/create-schedule-run.dto';
 import { UpdateScheduleRunDto } from './dto/update-schedule-run.dto';
+import { PatchParcelRequestDto } from './dto/patch-parcel-request.dto';
 
 const DAY_MS = 86400000;
 function addDays(date: Date, days: number): Date {
@@ -192,13 +193,20 @@ export class AdminService {
     const hasRequests = () =>
       new ConflictException({
         code: 'SCHEDULE_RUN_HAS_REQUESTS',
-        message: 'This run has open booking requests — cancel them before deleting it',
+        message: 'This run has open booking or parcel requests — cancel them before deleting it',
       });
     await this.prisma
       .$transaction(async (tx) => {
-        const open = await tx.bookingRequest.count({ where: { scheduleRunId: runId, status: { not: 'CANCELLED' } } });
-        if (open > 0) throw hasRequests();
-        await tx.bookingRequest.deleteMany({ where: { scheduleRunId: runId } });
+        const openWhere = { scheduleRunId: runId, status: { not: 'CANCELLED' as const } };
+        const [openBookings, openParcels] = await Promise.all([
+          tx.bookingRequest.count({ where: openWhere }),
+          tx.parcelRequest.count({ where: openWhere }),
+        ]);
+        if (openBookings + openParcels > 0) throw hasRequests();
+        // Delete only cancelled rows: an open request committed after the count then trips
+        // the Restrict FK (P2003 → 409) instead of being silently deleted with the run.
+        await tx.bookingRequest.deleteMany({ where: { scheduleRunId: runId, status: 'CANCELLED' } });
+        await tx.parcelRequest.deleteMany({ where: { scheduleRunId: runId, status: 'CANCELLED' } });
         await tx.scheduleRun.delete({ where: { id: runId } });
       })
       .catch((err) => {
@@ -232,5 +240,59 @@ export class AdminService {
     if (!existing) throw new NotFoundException({ code: 'BOOKING_REQUEST_NOT_FOUND', message: 'Booking request not found' });
     const updated = await this.prisma.bookingRequest.update({ where: { id }, data: { status } });
     return { data: updated, error: null };
+  }
+
+  async getParcelRequests(page = 1, limit = 20, filter: { runId?: string; status?: string } = {}) {
+    ({ page, limit } = clampPaging(page, limit));
+    const skip = (page - 1) * limit;
+    const where: Prisma.ParcelRequestWhereInput = {};
+    if (filter.runId) where.scheduleRunId = filter.runId;
+    if (filter.status === 'NEW' || filter.status === 'CONFIRMED' || filter.status === 'CANCELLED') where.status = filter.status;
+    const [requests, total] = await Promise.all([
+      this.prisma.parcelRequest.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          scheduleRun: {
+            select: { month: true, number: true, parcelsCutoff: true, destinationStart: true, destinationEnd: true },
+          },
+        },
+      }),
+      this.prisma.parcelRequest.count({ where }),
+    ]);
+    return { data: requests, meta: { page, limit, total }, error: null };
+  }
+
+  async patchParcelRequest(id: string, dto: PatchParcelRequestDto) {
+    const existing = await this.prisma.parcelRequest.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException({ code: 'PARCEL_REQUEST_NOT_FOUND', message: 'Parcel request not found' });
+    const data: Prisma.ParcelRequestUpdateInput = {};
+    if (dto.status !== undefined) data.status = dto.status;
+    if (dto.pickupDate !== undefined) {
+      if (dto.pickupDate === null) {
+        data.pickupDate = null;
+      } else {
+        const d = new Date(`${dto.pickupDate}T00:00:00.000Z`);
+        // Regex passes "2026-02-31"; reject dates that don't round-trip.
+        const year = d.getUTCFullYear();
+        if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== dto.pickupDate || year < 2020 || year > 2100) {
+          throw new BadRequestException({ code: 'INVALID_DATE', message: 'pickupDate is not a valid date' });
+        }
+        data.pickupDate = d;
+      }
+    }
+    const updated = await this.prisma.parcelRequest.update({ where: { id }, data });
+    return { data: updated, error: null };
+  }
+
+  // Requests hold a non-user's name/phone/address with no account to erase them through,
+  // so staff need a way to remove one on request (GDPR) or to clear spam.
+  async deleteParcelRequest(id: string) {
+    const existing = await this.prisma.parcelRequest.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException({ code: 'PARCEL_REQUEST_NOT_FOUND', message: 'Parcel request not found' });
+    await this.prisma.parcelRequest.delete({ where: { id } });
+    return { data: { id }, error: null };
   }
 }

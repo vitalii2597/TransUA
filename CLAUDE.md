@@ -98,6 +98,7 @@ Project agents live in `.claude/agents/`: `developer`, `code-reviewer`, `tester`
 - Design system: see **Design System** section below (redesigned to "Nordic Blue" — minimal Scandinavian SaaS)
 - `/[locale]/trips` reflects how the route actually operates: a recurring Ukraine ↔ Norway courier+passenger cycle published a couple of months ahead (no per-seat/per-hour booking exists for it). The schedule is DB-backed (`ScheduleRun` model, see below) and managed at `/[locale]/admin/schedule-runs` — the public page fetches `GET /schedule-runs` on load. The `Trip`/booking/seat-picker model still exists and is unchanged (`GET /trips`, `/trips/:id`, seat picker) but is no longer surfaced through a public search page.
 - **Booking a run = a request, not a booking.** The corridor has no seat map or fixed price, so each run on `/trips` with a passenger leg still ahead shows "Book a seat" → `/[locale]/book/[runId]` (auth-gated) → `POST /booking-requests` creates a `BookingRequest` (status NEW). Staff call the customer back and set CONFIRMED/CANCELLED at `/[locale]/admin/booking-requests`. A run with open (NEW/CONFIRMED) requests can't be deleted (409 `SCHEDULE_RUN_HAS_REQUESTS`); cancelled requests are deleted with it.
+- **Parcel pickup requests, no account needed.** Replaces requests customers used to send over Viber. `/[locale]/parcels/request?run=<id>` (public, linked from each open run on `/trips` and from `/parcels`) → `POST /parcel-requests` creates a `ParcelRequest` (NEW) with its own name/phone(s)/pickup address, no user link and no price (staff agree it by phone). Window per run: `TO_NORWAY` (picked up in Ukraine) until `parcelsCutoff`, `TO_UKRAINE` (picked up in Norway) until `destinationEnd`; later → 400 `RUN_CLOSED`. Anti-spam: 5 req/min per IP; hidden `website` honeypot, max 3 NEW per phone per run and max 300 NEW per run all answer with a fake success (`{ id: null }`, nothing stored), so the caps can't be used to probe or lock out a phone; control/bidi-override characters are stripped from free text. Staff work them at `/[locale]/admin/parcel-requests` (filter by run/status, status NEW/CONFIRMED(shown as "Записано")/CANCELLED, pickup date, delete for GDPR/spam). Open parcel requests also block deleting a run.
 - **ScheduleRun dates auto-derive from one date.** The corridor's 4 phases follow a fixed offset from the parcels departure date: cutoff = `parcelsDate - 1d`, passengers = `parcelsDate + 2d`, destination start = `passengers + 2d`, destination end = `start + 3d`, return = destination end. `POST /admin/schedule-runs` only requires `month`, `number`, `parcelsDate` — the rest are computed server-side (`AdminService.createScheduleRun`) unless explicitly overridden in the same request. `PATCH /admin/schedule-runs/:id` sets fields as given, no re-derivation (for correcting a typo'd date without recomputing the others).
 
 ---
@@ -164,6 +165,10 @@ enum BookingRequestStatus { NEW, CONFIRMED, CANCELLED }
 model BookingRequest {
   id, scheduleRunId (onDelete: Restrict), userId (onDelete: Cascade)
   direction, passengers (1–8), fromCity, toCity, phone, comment?, status, createdAt
+}
+model ParcelRequest {   // public, no user link
+  id, scheduleRunId (onDelete: Restrict), direction, senderName, phone, extraPhone?,
+  pickupAddress, comment?, status (BookingRequestStatus), pickupDate?, createdAt
 }
 ```
 
@@ -243,6 +248,14 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 | GET | `/admin/booking-requests` | admin | ✅ built (paginated, newest first, includes run + user; `limit` clamped to 1–100) |
 | PATCH | `/admin/booking-requests/:id/status` | admin | ✅ built (`NEW`/`CONFIRMED`/`CANCELLED`) |
 
+### Parcel Requests `/api/parcel-requests`, `/api/admin/parcel-requests`
+| Method | Endpoint | Auth | Status |
+|---|---|---|---|
+| POST | `/parcel-requests` | public | ✅ built (`scheduleRunId`, `direction`, `senderName`, `phone`, `extraPhone?`, `pickupAddress`, `comment?`, honeypot `website?`; phones normalised (spaces/brackets/dashes stripped); returns only `{ id }`) |
+| GET | `/admin/parcel-requests` | admin | ✅ built (paginated, newest first, `runId`/`status` filters) |
+| PATCH | `/admin/parcel-requests/:id` | admin | ✅ built (`status?`, `pickupDate?` as `yyyy-mm-dd` or `null`) |
+| DELETE | `/admin/parcel-requests/:id` | admin | ✅ built |
+
 ### Bookings `/api/bookings`
 | Method | Endpoint | Auth | Status |
 |---|---|---|---|
@@ -315,6 +328,8 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 - `/[locale]/(admin)/admin/schedule-runs` — manage the published `/trips` schedule: list + create (month/number/parcelsDate only, other 4 dates auto-derived) + inline edit + delete
 - `/[locale]/(admin)/admin/booking-requests` — passenger requests from `/book/[runId]`: server-paginated table with inline status select
 - `/[locale]/book/[runId]` — booking request form for a schedule run (direction, passengers, cities, phone, comment); linked from each run on `/trips`
+- `/[locale]/parcels/request` — public parcel pickup request form (`?run=` preselects a run); linked from `/trips` runs and `/parcels`
+- `/[locale]/(admin)/admin/parcel-requests` — parcel pickup requests: run/status filters, inline status + pickup date, delete
 - `/[locale]/privacy` — privacy policy (GDPR)
 - `/[locale]/terms` — terms of service
 

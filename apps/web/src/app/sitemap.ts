@@ -3,7 +3,7 @@ import { MetadataRoute } from 'next';
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 const LOCALES = ['uk', 'no', 'sv', 'pl'];
 
-const STATIC_PATHS = ['', '/trips', '/parcels', '/privacy', '/terms'];
+const STATIC_PATHS = ['', '/trips', '/parcels', '/parcels/request', '/privacy', '/terms'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];

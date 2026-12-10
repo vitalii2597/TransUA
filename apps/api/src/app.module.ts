@@ -15,6 +15,7 @@ import { DriverModule } from './driver/driver.module';
 import { GpsModule } from './gps/gps.module';
 import { ScheduleRunsModule } from './schedule-runs/schedule-runs.module';
 import { BookingRequestsModule } from './booking-requests/booking-requests.module';
+import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { BookingRequestsModule } from './booking-requests/booking-requests.modul
     GpsModule,
     ScheduleRunsModule,
     BookingRequestsModule,
+    ParcelRequestsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
