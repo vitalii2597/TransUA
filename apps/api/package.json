@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
-    "start": "node dist/main",
+    "start": "prisma migrate deploy && node dist/main",
+    "start:nomigrate": "node dist/main",
     "lint": "eslint src",
     "seed": "ts-node prisma/seed.ts"
   },
