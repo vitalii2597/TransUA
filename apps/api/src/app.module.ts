@@ -17,6 +17,7 @@ import { BookingRequestsModule } from './booking-requests/booking-requests.modul
 import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
 import { NotifyModule } from './notify/notify.module';
 import { ParcelRequestsController } from './parcel-requests/parcel-requests.controller';
+import { BookingRequestsController } from './booking-requests/booking-requests.controller';
 
 const throttleDisabled = () => process.env.THROTTLE_DISABLED === 'true';
 
@@ -26,14 +27,16 @@ const throttleDisabled = () => process.env.THROTTLE_DISABLED === 'true';
     ThrottlerModule.forRoot({
       throttlers: [
         { name: 'default', ttl: 60000, limit: 200 },
-        // Per-IP daily cap for the public parcel-request form only. Opt-in by controller: the
+        // Per-IP daily cap for the public request forms (parcel and booking requests) only. Opt-in by controller: the
         // in-memory store keeps a timer per hit for the whole ttl, so a 24h window on every
         // route would be costly. A named skipIf replaces the common one, so repeat that check.
         {
           name: 'daily',
           ttl: 86_400_000,
           limit: 20,
-          skipIf: (ctx) => throttleDisabled() || ctx.getClass() !== ParcelRequestsController,
+          skipIf: (ctx) =>
+            throttleDisabled() ||
+            (ctx.getClass() !== ParcelRequestsController && ctx.getClass() !== BookingRequestsController),
         },
       ],
       // Local-only escape hatch: the e2e suite registers/logs in far more than 5×/min.

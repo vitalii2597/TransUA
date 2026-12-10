@@ -11,8 +11,9 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 export class BookingRequestsController {
   constructor(private bookingRequestsService: BookingRequestsService) {}
 
-  // Per-IP limit; with the honeypot and per-phone cap this blunts scripted flooding of the admin queue.
-  @Throttle({ default: { ttl: 60000, limit: 5 } })
+  // Per-IP limits (5/min and 20/day); with the honeypot and per-phone cap this blunts scripted
+  // flooding of the admin queue.
+  @Throttle({ default: { ttl: 60000, limit: 5 } }) // + the `daily` 20/IP throttler (app.module)
   // Signed-in customers get the request linked to their account, so DELETE /users/me erases it.
   @UseGuards(OptionalJwtAuthGuard)
   @Post()
