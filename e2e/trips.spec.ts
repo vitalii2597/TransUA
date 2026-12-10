@@ -51,8 +51,13 @@ test.describe('Booking flow (authenticated)', () => {
     const hasFree = await freeSeat.isVisible({ timeout: 5000 }).catch(() => false);
     if (!hasFree) return;
 
-    await freeSeat.click();
-    await expect(freeSeat).toHaveAttribute('aria-pressed', 'true');
+    // The "Вільно" locator is lazy: once clicked, the seat's label says
+    // "selected", so re-resolving it would pick the next free seat. Pin the
+    // clicked seat by its number instead.
+    const seatNo = (await freeSeat.textContent())?.trim();
+    const seat = page.locator('[aria-pressed]').filter({ hasText: new RegExp(`^${seatNo}$`) });
+    await seat.click();
+    await expect(seat).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('seat picker step 1 next button disabled without seat selection', async ({ page }) => {
