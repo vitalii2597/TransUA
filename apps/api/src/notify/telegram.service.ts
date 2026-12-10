@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 
 type Direction = 'TO_NORWAY' | 'TO_UKRAINE';
 
-interface RunInfo {
+export interface RunInfo {
   month: string;
   number: number;
   passengersDate: Date;
@@ -33,7 +33,7 @@ export interface NewParcelRequestNotice {
   comment?: string | null;
 }
 
-const DIRECTION_LABEL: Record<Direction, string> = {
+export const DIRECTION_LABEL: Record<Direction, string> = {
   TO_NORWAY: 'Україна → Норвегія',
   TO_UKRAINE: 'Норвегія → Україна',
 };
@@ -50,7 +50,7 @@ const MAX_PER_MINUTE = 15;
 // visually rewrite the message, and every field (comment too) is flattened to one line, so
 // customer text can't add a fake "Телефон:" line or a fake request below it. The admin link is
 // a button, not text, so it can't be imitated either.
-function clean(value: string | null | undefined): string {
+export function clean(value: string | null | undefined): string {
   if (!value) return '';
   const flat = value.replace(/[\r\n\u0085\u2028\u2029]+/g, ' ');
   const stripped = flat.replace(/[\p{Cc}\p{Cf}]/gu, '').trim();
@@ -58,13 +58,13 @@ function clean(value: string | null | undefined): string {
 }
 
 // Run dates are UTC midnight of the calendar day.
-function day(d: Date): string {
+export function day(d: Date): string {
   const dd = String(d.getUTCDate()).padStart(2, '0');
   const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
   return `${dd}.${mm}.${d.getUTCFullYear()}`;
 }
 
-function runLabel(run: RunInfo): string {
+export function runLabel(run: RunInfo): string {
   return `${run.number} рейс, ${run.month}`;
 }
 
@@ -136,6 +136,26 @@ export class TelegramService {
     const frontend = (this.config.get<string>('FRONTEND_URL') || '').replace(/\/+$/, '');
     if (!frontend.startsWith('https://')) return undefined;
     return { inline_keyboard: [[{ text: 'Відкрити в адмінці', url: `${frontend}/uk/admin/${page}` }]] };
+  }
+
+  // Raw Bot API call for the interactive bot. Rejects on HTTP/Telegram errors (without the URL,
+  // which holds the token); callers decide whether that matters.
+  async api(method: string, payload: Record<string, unknown>): Promise<any> {
+    const token = this.config.get<string>('TELEGRAM_BOT_TOKEN');
+    if (!token) throw new Error('TELEGRAM_BOT_TOKEN not set');
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const body = await res.text();
+    if (!res.ok) throw new Error(`Telegram ${method} failed: ${res.status} ${body.slice(0, 300)}`);
+    return JSON.parse(body).result;
+  }
+
+  adminButtonFor(page: string) {
+    return this.adminButton(page);
   }
 
   private underRateLimit(): boolean {
