@@ -24,7 +24,7 @@ env:
 jobs:
   build:
     name: Build api + web
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -49,10 +49,11 @@ jobs:
       - name: Build @transua/web
         run: pnpm --filter @transua/web build
 
+  # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.58 cannot install browsers on.
   e2e:
     name: Playwright E2E
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
       postgres:
