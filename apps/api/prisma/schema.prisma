@@ -226,6 +226,7 @@ model ScheduleRun {
   returnDate       DateTime
   createdAt        DateTime @default(now())
   bookingRequests  BookingRequest[]
+  parcelRequests   ParcelRequest[]
 
   @@unique([month, number])
 }
@@ -261,4 +262,28 @@ model BookingRequest {
 
   @@index([scheduleRunId])
   @@index([userId])
+}
+
+// A customer's request to have a parcel picked up on a schedule run (replaces requests
+// sent over Viber). Submitted without an account, so it carries its own contact details
+// and no user link; staff agree the price by phone and set the pickup date.
+model ParcelRequest {
+  id            String               @id @default(uuid())
+  scheduleRunId String
+  // Restrict: deleting a run must not silently drop customers' requests.
+  scheduleRun   ScheduleRun          @relation(fields: [scheduleRunId], references: [id], onDelete: Restrict)
+  // TO_NORWAY: picked up in Ukraine before parcelsCutoff. TO_UKRAINE: picked up in Norway during the destination days.
+  direction     TravelDirection
+  senderName    String
+  phone         String
+  extraPhone    String?
+  pickupAddress String
+  comment       String?
+  status        BookingRequestStatus @default(NEW)
+  // Set by staff once the pickup is scheduled ("Записали на 10/12"). Calendar day, stored as UTC midnight.
+  pickupDate    DateTime?
+  createdAt     DateTime             @default(now())
+
+  @@index([scheduleRunId])
+  @@index([phone])
 }

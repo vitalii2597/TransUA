@@ -123,6 +123,18 @@ export default function ParcelsPage() {
 
   return (
     <Container className="max-w-2xl space-y-10 py-10">
+      {/* Pickup request (no account needed) */}
+      <Card className="flex flex-col gap-4 border-brand-200 bg-brand-50/60 p-7 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-display text-xl font-semibold text-ink">{t('pickupCtaTitle')}</h2>
+          <p className="mt-1 text-sm text-slate-600">{t('pickupCtaText')}</p>
+        </div>
+        <Button href={`/${locale}/parcels/request`} className="shrink-0">
+          <Package className="h-4 w-4" aria-hidden="true" />
+          {t('pickupCtaButton')}
+        </Button>
+      </Card>
+
       {/* Price Calculator */}
       <Card className="p-7">
         <h2 className="mb-5 font-display text-xl font-semibold text-ink">{t('calculator')}</h2>

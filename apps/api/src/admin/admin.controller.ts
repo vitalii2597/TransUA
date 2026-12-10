@@ -6,6 +6,7 @@ import { PatchRoleDto } from './dto/patch-role.dto';
 import { CreateScheduleRunDto } from './dto/create-schedule-run.dto';
 import { UpdateScheduleRunDto } from './dto/update-schedule-run.dto';
 import { PatchBookingRequestStatusDto } from './dto/patch-booking-request-status.dto';
+import { PatchParcelRequestDto } from './dto/patch-parcel-request.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -81,5 +82,29 @@ export class AdminController {
   @Patch('booking-requests/:id/status')
   patchBookingRequestStatus(@Param('id') id: string, @Body() dto: PatchBookingRequestStatusDto) {
     return this.adminService.patchBookingRequestStatus(id, dto.status);
+  }
+
+  @Get('parcel-requests')
+  getParcelRequests(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('runId') runId?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.adminService.getParcelRequests(Number(page) || 1, Number(limit) || 20, {
+      // Repeated params arrive as arrays; only accept single strings.
+      runId: typeof runId === 'string' ? runId : undefined,
+      status: typeof status === 'string' ? status : undefined,
+    });
+  }
+
+  @Patch('parcel-requests/:id')
+  patchParcelRequest(@Param('id') id: string, @Body() dto: PatchParcelRequestDto) {
+    return this.adminService.patchParcelRequest(id, dto);
+  }
+
+  @Delete('parcel-requests/:id')
+  deleteParcelRequest(@Param('id') id: string) {
+    return this.adminService.deleteParcelRequest(id);
   }
 }

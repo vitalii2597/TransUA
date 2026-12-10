@@ -136,7 +136,7 @@ export default function AdminScheduleRunsPage() {
       setRuns((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
       toast('Run deleted', 'success');
     } catch (err: any) {
-      toast(err.response?.data?.error?.code === 'SCHEDULE_RUN_HAS_REQUESTS' ? 'This run has open booking requests — cancel them first' : 'Failed to delete run', 'error');
+      toast(err.response?.data?.error?.code === 'SCHEDULE_RUN_HAS_REQUESTS' ? 'This run has open booking or parcel requests — cancel them first' : 'Failed to delete run', 'error');
     } finally {
       setDeletingId(null);
     }

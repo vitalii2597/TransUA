@@ -10,7 +10,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Ticket } from 'lucide-react';
+import { Ticket, Package } from 'lucide-react';
 import {
   type Run,
   type ScheduleRunRow,
@@ -23,6 +23,7 @@ import {
   phaseStatus,
   isRunDone,
   groupByMonth,
+  isParcelOpen,
 } from '@/lib/scheduleRun';
 
 export default function TripsPage() {
@@ -81,6 +82,7 @@ export default function TripsPage() {
                   const bookable = run.phases.some(
                     (p) => (p.type === 'passengers' || p.type === 'return') && phaseStatus(p, today) !== 'done',
                   );
+                  const parcelOpen = isParcelOpen(run, 'TO_NORWAY', today) || isParcelOpen(run, 'TO_UKRAINE', today);
 
                   return (
                     <Card key={run.id} className={`p-6 ${runDone ? 'opacity-60' : ''}`}>
@@ -150,12 +152,24 @@ export default function TripsPage() {
                         })}
                       </ol>
 
-                      {bookable && (
-                        <div className="mt-6 border-t border-slate-100 pt-5">
-                          <Button href={`/${locale}/book/${run.id}`} className="w-full sm:w-auto">
-                            <Ticket className="h-4 w-4" aria-hidden="true" />
-                            {t('bookSeat')}
-                          </Button>
+                      {(bookable || parcelOpen) && (
+                        <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row">
+                          {bookable && (
+                            <Button href={`/${locale}/book/${run.id}`} className="w-full sm:w-auto">
+                              <Ticket className="h-4 w-4" aria-hidden="true" />
+                              {t('bookSeat')}
+                            </Button>
+                          )}
+                          {parcelOpen && (
+                            <Button
+                              href={`/${locale}/parcels/request?run=${run.id}`}
+                              variant="secondary"
+                              className="w-full sm:w-auto"
+                            >
+                              <Package className="h-4 w-4" aria-hidden="true" />
+                              {t('requestParcel')}
+                            </Button>
+                          )}
                         </div>
                       )}
                     </Card>

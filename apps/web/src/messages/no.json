@@ -162,7 +162,8 @@
     "returnDeparture": "Retur til Ukraina",
     "parcelCutoff": "Vi tar imot pakker til og med {date}",
     "completed": "Fullført",
-    "bookSeat": "Bestill plass"
+    "bookSeat": "Bestill plass",
+    "requestParcel": "Bestill pakkehenting"
   },
   "bookings": {
     "title": "Mine bestillinger",
@@ -233,7 +234,15 @@
     "statusNew": "Ny",
     "statusConfirmed": "Bekreftet",
     "statusCancelled": "Kansellert",
-    "searchUsers": "Søk etter navn, e-post eller telefon"
+    "searchUsers": "Søk etter navn, e-post eller telefon",
+    "parcelRequests": "Pakkeforespørsler",
+    "statusScheduled": "Planlagt",
+    "allRuns": "Alle turer",
+    "allStatuses": "Alle statuser",
+    "pickupAddress": "Henteadresse",
+    "pickupDate": "Hentedato",
+    "confirmDeleteRequest": "Slette denne forespørselen permanent?",
+    "deleteRequest": "Slett forespørsel"
   },
   "driver": {
     "title": "Sjåførpanel",
@@ -286,7 +295,10 @@
     "DELIVERED": "Levert",
     "RETURNED": "Returnert",
     "weightTooHigh": "Vekten overstiger 50 kg — kontakt oss per telefon",
-    "maxWeight": "Maks vekt: 50 kg. Mer — kontakt oss per telefon."
+    "maxWeight": "Maks vekt: 50 kg. Mer — kontakt oss per telefon.",
+    "pickupCtaTitle": "Vi henter pakken hjemme hos deg",
+    "pickupCtaText": "Send en forespørsel for neste tur uten å registrere deg. Vi ringer for å avtale hentedag og pris.",
+    "pickupCtaButton": "Send forespørsel"
   },
   "footer": {
     "tagline": "Buss og pakker mellom Ukraina og Skandinavia.",
@@ -327,5 +339,37 @@
     "invalidPhone": "Ugyldig telefonnummer",
     "required": "Påkrevd felt",
     "tooManyPending": "Du har allerede forespørsler på denne avgangen som venter på bekreftelse — vi ringer deg."
+  },
+  "parcelRequest": {
+    "eyebrow": "Pakkeforespørsel",
+    "title": "Henting av pakke",
+    "subtitle": "Send en forespørsel, ingen registrering nødvendig. Vi ringer for å avtale hentedag og pris.",
+    "direction": "Hvor sender du fra",
+    "fromNorway": "Fra Norge til Ukraina",
+    "fromUkraine": "Fra Ukraina til Norge",
+    "fromNorwayHint": "Vi henter på en adresse i Norge",
+    "fromUkraineHint": "Vi henter på en adresse i Ukraina",
+    "noRunsDirection": "Ingen åpne turer nå",
+    "run": "Tur",
+    "until": "Forespørsler mottas til og med {date}",
+    "senderName": "Navnet ditt",
+    "phone": "Telefon",
+    "extraPhone": "Ekstra telefon (valgfritt)",
+    "pickupAddress": "Henteadresse",
+    "pickupPlaceholderNo": "f.eks. Ringgata 6, 1890 Rakkestad",
+    "pickupPlaceholderUa": "f.eks. Kyiv, Khreshchatyk 1",
+    "comment": "Kommentar (valgfritt)",
+    "commentPlaceholder": "Hva pakken inneholder, omtrentlig vekt, mottaker i Ukraina…",
+    "submit": "Send forespørsel",
+    "successTitle": "Forespørselen er sendt",
+    "successText": "Vi ringer {phone} for å avtale hentedag.",
+    "backToSchedule": "Til rutetabellen",
+    "noRuns": "Det er ingen turer åpne for forespørsler nå. Sjekk rutetabellen senere.",
+    "runClosed": "Forespørsler for denne turen er stengt, velg en annen.",
+    "tooManyAttempts": "For mange forsøk. Vent et minutt og prøv igjen.",
+    "invalidPhone": "Ugyldig telefonnummer",
+    "required": "Påkrevd felt",
+    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne pakken.",
+    "privacyLink": "Personvernerklæring"
   }
 }
