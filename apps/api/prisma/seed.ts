@@ -6,6 +6,7 @@ async function main() {
   await prisma.booking.deleteMany();
   await prisma.trip.deleteMany();
   await prisma.route.deleteMany();
+  await prisma.bookingRequest.deleteMany(); // FK Restrict: requests must go before their runs
   await prisma.scheduleRun.deleteMany();
 
   const routes = await prisma.route.createManyAndReturn({
