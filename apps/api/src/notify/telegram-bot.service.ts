@@ -70,8 +70,8 @@ function normPhone(v: string): string {
 }
 
 // Lets staff add requests that came by phone/Viber straight from Telegram, step by step.
-// Telegram calls POST /api/telegram/webhook; only updates carrying our secret header AND coming
-// from TELEGRAM_CHAT_ID are acted on. Wizard state lives in memory (one API instance): a restart
+// Telegram calls POST /api/telegram/webhook; only updates carrying our secret header AND from an
+// allowed person (see isAllowed) are acted on. Wizard state lives in memory (one API instance): a restart
 // mid-wizard just means starting that request again.
 @Injectable()
 export class TelegramBotService implements OnApplicationBootstrap {
@@ -104,6 +104,13 @@ export class TelegramBotService implements OnApplicationBootstrap {
   onApplicationBootstrap() {
     const secret = this.webhookSecret();
     if (!secret) return;
+    const badIds = (this.config.get<string>('TELEGRAM_STAFF_IDS') ?? '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => id && !/^\d+$/.test(id));
+    if (badIds.length) {
+      this.logger.warn(`TELEGRAM_STAFF_IDS must be numeric user ids; ignored: ${badIds.join(', ')}`);
+    }
     // setWebhook is last-caller-wins: a Railway preview/staging deploy that inherits the token must
     // not steal the bot from production, so Railway's own domain is used only in production.
     const explicit = this.config.get<string>('API_PUBLIC_URL');
@@ -126,6 +133,8 @@ export class TelegramBotService implements OnApplicationBootstrap {
             { command: 'misce', description: 'Додати заявку на місце' },
             { command: 'cancel', description: 'Скасувати поточну заявку' },
           ],
+          // The wizard only works in private chats, so don't advertise it in the team group.
+          scope: { type: 'all_private_chats' },
         }),
       )
       .then(() => this.logger.log(`Telegram webhook set to ${url}`))
@@ -133,13 +142,29 @@ export class TelegramBotService implements OnApplicationBootstrap {
   }
 
   async handleUpdate(update: any): Promise<void> {
-    const allowed = String(this.config.get<string>('TELEGRAM_CHAT_ID') ?? '');
     const cb = update?.callback_query;
     const msg = cb ? cb.message : update?.message;
     const chatId = msg?.chat?.id;
     const from = cb ? cb.from : msg?.from;
-    // Anyone can find the bot and write to it: everything outside our chat is ignored silently.
-    if (chatId === undefined || String(chatId) !== allowed || !from || from.is_bot) return;
+    // Anyone can find the bot and write to it: everyone who isn't staff is ignored silently.
+    if (chatId === undefined || !from || from.is_bot || !this.isAllowed(chatId, msg?.chat?.type, from.id)) return;
+
+    // Bots in groups only see commands (privacy mode), so the step-by-step answers would never
+    // arrive: the wizard runs in private chats only, the group gets the alerts.
+    if (msg?.chat?.type !== 'private') {
+      if (cb) await this.telegram.api('answerCallbackQuery', { callback_query_id: cb.id }).catch(() => undefined);
+      const isCommand = typeof msg?.text === 'string' && msg.text.trim().startsWith('/');
+      if (cb || isCommand) {
+        const hasStaffList = !!this.config.get<string>('TELEGRAM_STAFF_IDS')?.trim();
+        await this.say(
+          chatId,
+          hasStaffList
+            ? 'Заявки додаються в особистому чаті з ботом: відкрий бота й натисни Start.'
+            : 'Щоб додавати заявки, впиши свій Telegram id у TELEGRAM_STAFF_IDS на сервері, потім пиши боту в особисті.',
+        );
+      }
+      return;
+    }
 
     const key = `${chatId}:${from.id}`;
     if (cb) {
@@ -148,6 +173,20 @@ export class TelegramBotService implements OnApplicationBootstrap {
     } else if (typeof msg.text === 'string') {
       await this.onText(key, chatId, msg.text);
     }
+  }
+
+  // TELEGRAM_STAFF_IDS set: only those people may use the bot, in the alerts chat (e.g. the team
+  // group, where it only points them to a private chat) or in their own private chat with the bot.
+  // Not set: only the alerts chat (then a private chat id), anyone in it.
+  private isAllowed(chatId: number, chatType: string | undefined, userId: number): boolean {
+    const alertsChat = String(this.config.get<string>('TELEGRAM_CHAT_ID') ?? '');
+    const staff = (this.config.get<string>('TELEGRAM_STAFF_IDS') ?? '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean);
+    if (!staff.length) return String(chatId) === alertsChat;
+    if (!staff.includes(String(userId))) return false;
+    return String(chatId) === alertsChat || (chatType === 'private' && String(chatId) === String(userId));
   }
 
   private say(chatId: number, text: string, reply_markup?: unknown) {
