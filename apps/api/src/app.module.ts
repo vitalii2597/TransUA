@@ -16,6 +16,7 @@ import { GpsModule } from './gps/gps.module';
 import { ScheduleRunsModule } from './schedule-runs/schedule-runs.module';
 import { BookingRequestsModule } from './booking-requests/booking-requests.module';
 import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
+import { NotifyModule } from './notify/notify.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
       skipIf: () => process.env.THROTTLE_DISABLED === 'true',
     }),
     PrismaModule,
+    NotifyModule,
     AuthModule,
     UsersModule,
     TripsModule,

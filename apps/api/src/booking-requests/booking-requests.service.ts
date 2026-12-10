@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, ServiceUnavailableException, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingRequestDto } from './dto/create-booking-request.dto';
+import { TelegramService } from '../notify/telegram.service';
 
 // Same phone, same run: outbound + return + one correction; more is almost certainly spam.
 const MAX_PENDING_PER_PHONE_PER_RUN = 3;
@@ -16,7 +17,10 @@ const SILENT_DROP = { data: { id: null }, error: null };
 export class BookingRequestsService {
   private readonly logger = new Logger(BookingRequestsService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private telegram: TelegramService,
+  ) {}
 
   async create(dto: CreateBookingRequestDto, userId: string | null = null) {
     // Honeypot tripped: answer like a success so the bot learns nothing, store nothing.
@@ -60,6 +64,8 @@ export class BookingRequestsService {
         comment: dto.comment?.trim() || null,
       },
     });
+    // Fire-and-forget: never throws, never delays the response.
+    this.telegram.notifyBookingRequest({ ...request, contactName: request.contactName ?? '', run });
     // Return only the id: the public caller has no business reading anything back.
     return { data: { id: request.id }, error: null };
   }
