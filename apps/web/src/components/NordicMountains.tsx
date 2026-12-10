@@ -33,7 +33,11 @@ const NEAR_PEAKS: [number, number][] = [
   [1060, 178],
 ];
 
-export function NordicMountains({ className = '' }: { className?: string }) {
+export function NordicMountains({ className = '', night = false }: { className?: string; night?: boolean }) {
+  // Night variant: moonlit ridges for the dark surfaces — no dawn sun, hazier (lighter) with distance.
+  const c = night
+    ? { far: '#2a4f8c', mid: '#1c3c70', near: '#122a52', pine: '#0a1a33' }
+    : { far: '#cbdcf5', mid: '#9db9e4', near: '#6f90c4', pine: '#4f74a8' };
   return (
     <svg
       viewBox="0 0 1440 320"
@@ -50,20 +54,24 @@ export function NordicMountains({ className = '' }: { className?: string }) {
       </defs>
 
       {/* warm dawn glow + soft sun disc, low in the sky behind the ranges */}
-      <ellipse cx="720" cy="150" rx="360" ry="155" fill="url(#sun)" />
-      <circle cx="720" cy="150" r="30" fill="#fff4e0" opacity="0.85" />
+      {!night && (
+        <>
+          <ellipse cx="720" cy="150" rx="360" ry="155" fill="url(#sun)" />
+          <circle cx="720" cy="150" r="30" fill="#fff4e0" opacity="0.85" />
+        </>
+      )}
 
       {/* far ridge — palest, atmospheric */}
       <path
         d="M0,320 L0,270 L220,215 L430,255 L640,210 L860,255 L1080,215 L1300,250 L1440,225 L1440,320 Z"
-        fill="#cbdcf5"
-        opacity="0.65"
+        fill={c.far}
+        opacity={night ? 0.55 : 0.65}
       />
 
       {/* mid ridge */}
       <path
         d="M0,320 L0,258 L200,200 L380,250 L560,190 L760,245 L980,198 L1200,248 L1400,205 L1440,210 L1440,320 Z"
-        fill="#9db9e4"
+        fill={c.mid}
       />
       {MID_PEAKS.map(([x, y]) => (
         <path key={`ms-${x}`} d={snowCap(x, y, 20, 22)} fill="#ffffff" opacity="0.7" />
@@ -72,14 +80,14 @@ export function NordicMountains({ className = '' }: { className?: string }) {
       {/* near ridge — deepest, front */}
       <path
         d="M0,320 L0,270 L160,205 L340,258 L520,182 L700,250 L880,200 L1060,178 L1240,248 L1400,210 L1440,220 L1440,320 Z"
-        fill="#6f90c4"
+        fill={c.near}
       />
       {NEAR_PEAKS.map(([x, y]) => (
         <path key={`ns-${x}`} d={snowCap(x, y, 26, 28)} fill="#ffffff" opacity="0.92" />
       ))}
 
       {/* a small stand of pines on the near slope */}
-      <g fill="#4f74a8">
+      <g fill={c.pine}>
         <path d={pine(250, 292, 1)} />
         <path d={pine(286, 300, 0.85)} />
         <path d={pine(1300, 286, 0.9)} />

@@ -3,15 +3,15 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import '../globals.css';
-import { Inter, Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google';
+import { Inter, Unbounded, JetBrains_Mono } from 'next/font/google';
 
-// Inter/JetBrains Mono ship Cyrillic glyphs — needed for the uk locale. Bricolage Grotesque
-// (display font) has no Cyrillic subset on Google Fonts; Cyrillic headings fall through to
-// `font-sans` (Inter) via the `display` font-family stack in tailwind.config.ts, by design.
+// All three faces ship Cyrillic — required, since uk is the primary locale. Unbounded (display)
+// is loaded at a single weight on purpose: it is a wide face that turns heavy at 700, so every
+// `font-display` heading renders at 600 whatever font-weight utility sits next to it.
 const inter = Inter({ subsets: ['latin', 'cyrillic'], display: 'swap', variable: '--font-sans' });
-const bricolage = Bricolage_Grotesque({ subsets: ['latin'], display: 'swap', variable: '--font-display' });
+const unbounded = Unbounded({ subsets: ['latin', 'cyrillic'], weight: '600', display: 'swap', variable: '--font-display' });
 const jetbrains = JetBrains_Mono({ subsets: ['latin', 'cyrillic'], display: 'swap', variable: '--font-mono' });
-const fontVars = `${inter.variable} ${bricolage.variable} ${jetbrains.variable}`;
+const fontVars = `${inter.variable} ${unbounded.variable} ${jetbrains.variable}`;
 
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';

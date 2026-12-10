@@ -122,7 +122,9 @@ export default function ParcelsPage() {
     new Date(d).toLocaleDateString(locale === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium' });
 
   return (
-    <Container className="max-w-2xl space-y-10 py-10">
+    <Container className="max-w-2xl space-y-10 py-10 sm:py-14">
+      <h1 className="text-balance font-display text-2xl leading-tight text-ink sm:text-4xl">{t('title')}</h1>
+
       {/* Pickup request (no account needed) */}
       <Card className="flex flex-col gap-4 border-brand-200 bg-brand-50/60 p-7 sm:flex-row sm:items-center sm:justify-between">
         <div>
