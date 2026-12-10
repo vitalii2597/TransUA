@@ -33,7 +33,9 @@ test.describe('Parcels links point at the public request form', () => {
 
   test('home hero parcel CTA goes to /parcels/request', async ({ page }) => {
     await page.goto(BASE);
-    const cta = page.getByRole('main').getByRole('link', { name: S.orderPickup });
+    // The hero CTA comes first; the next-run card below repeats the label with ?run=<id>
+    // once the schedule loads, so pin the hero one by position.
+    const cta = page.getByRole('main').getByRole('link', { name: S.orderPickup }).first();
     await expect(cta).toHaveAttribute('href', '/uk/parcels/request');
     await cta.click();
     await page.waitForURL(`${BASE}/parcels/request`);
