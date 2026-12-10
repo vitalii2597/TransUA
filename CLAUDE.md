@@ -297,12 +297,6 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 ### WebSocket — GPS
 Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 
----|---|---|
-| `join-trip` | client → server | `{ tripId }` |
-| `location-update` | driver → server | `{ tripId, lat, lng, timestamp }` |
-| `trip-location` | server → passengers | `{ lat, lng, timestamp }` |
-| `trip-status` | server → room | `{ status: TripStatus }` |
-
 ---
 
 ## Frontend Pages
