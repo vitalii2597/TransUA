@@ -145,8 +145,8 @@ test.describe('Navbar — active section', () => {
     await expect(page.getByRole('banner').locator('a[aria-current="page"]')).toHaveCount(1);
   });
 
-  test('/parcels marks the parcels link as the current page', async ({ page }) => {
-    await page.goto(`${BASE}/parcels`);
+  test('/parcels/request marks the parcels link as the current page', async ({ page }) => {
+    await page.goto(`${BASE}/parcels/request`);
     await expect(link(page, 'Посилки')).toHaveAttribute('aria-current', 'page');
     await expect(link(page, 'Розклад')).not.toHaveAttribute('aria-current', /.*/);
   });
@@ -155,7 +155,7 @@ test.describe('Navbar — active section', () => {
     await page.goto(`${BASE}/trips`);
     await waitForHydration(page);
     await link(page, 'Посилки').click();
-    await page.waitForURL(`${BASE}/parcels`);
+    await page.waitForURL(`${BASE}/parcels/request`);
     await expect(link(page, 'Посилки')).toHaveAttribute('aria-current', 'page');
     await expect(link(page, 'Розклад')).not.toHaveAttribute('aria-current', /.*/);
   });
@@ -234,6 +234,7 @@ test.describe('Phone layout (uk)', () => {
     { name: 'home', path: '' },
     { name: '/trips', path: '/trips' },
     { name: '/parcels', path: '/parcels' },
+    { name: '/parcels/request', path: '/parcels/request' },
     { name: '/login', path: '/login' },
   ];
   // A finished run, one underway (with its badge) and one ahead — the fullest home and /trips.

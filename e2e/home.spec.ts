@@ -24,7 +24,10 @@ test.describe('Homepage', () => {
       'href',
       '/uk/trips',
     );
-    await expect(main.getByRole('link', { name: 'Замовити забір посилки' })).toHaveAttribute('href', '/uk/parcels');
+    await expect(main.getByRole('link', { name: 'Замовити забір посилки' }).first()).toHaveAttribute(
+      'href',
+      '/uk/parcels/request',
+    );
   });
 
   test('next-run card shows the first run that is not finished and links to its booking form', async ({ page }) => {
@@ -48,9 +51,10 @@ test.describe('Homepage', () => {
     await expect(book).toHaveAttribute('href', `/uk/book/${NEXT.id}`);
     await expect(main.locator('a[href^="/uk/book/"]')).toHaveCount(1);
 
-    // Logged out → the booking form bounces to login.
+    // Public seat booking (trunk #37): the booking page opens without login.
     await book.click();
-    await page.waitForURL(`${BASE}/login`);
+    await page.waitForURL(`${BASE}/book/${NEXT.id}`);
+    await expect(page).not.toHaveURL(/\/login/);
   });
 
   test('"full schedule" link in the card goes to /trips', async ({ page }) => {

@@ -74,9 +74,10 @@ test.describe('i18n — language switcher', () => {
     { name: 'homepage', path: '' },
     { name: '/trips', path: '/trips' },
     { name: '/parcels', path: '/parcels' },
+    { name: '/parcels/request', path: '/parcels/request', ns: 'parcelRequest' },
   ];
 
-  for (const { name, path: pagePath } of PAGES) {
+  for (const { name, path: pagePath, ns } of PAGES as { name: string; path: string; ns?: string }[]) {
     test(`every language button works on ${name}`, async ({ page }) => {
       await page.goto(`${ORIGIN}/uk${pagePath}`);
       await waitForHydration(page);
@@ -89,7 +90,7 @@ test.describe('i18n — language switcher', () => {
         await expectPageInLocale(page, code, pagePath);
         // The page body switched too, not just the navbar.
         const h1 = page.getByRole('main').getByRole('heading', { level: 1 });
-        const expectedH1 = pagePath === '' ? MESSAGES[code].home.headline : MESSAGES[code][pagePath.slice(1)].title;
+        const expectedH1 = pagePath === '' ? MESSAGES[code].home.headline : MESSAGES[code][ns ?? pagePath.slice(1)].title;
         await expect(h1).toHaveText(expectedH1);
       }
     });

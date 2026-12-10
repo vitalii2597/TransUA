@@ -50,8 +50,8 @@ test.describe('Trip schedule — upcoming first, past runs folded away', () => {
       await expect(link).toHaveCount(1);
       await expect(link).toBeVisible();
       await expect(link).toHaveText(/Забронювати місце/);
-      // The link sits after the 4-phase timeline of its own card.
-      const timeline = link.locator('xpath=preceding-sibling::ol');
+      // The link sits in an actions row after the 4-phase timeline of its own card.
+      const timeline = link.locator('xpath=../preceding-sibling::ol');
       await expect(timeline).toHaveCount(1);
       await expect(timeline.getByRole('listitem')).toHaveCount(4);
     }
