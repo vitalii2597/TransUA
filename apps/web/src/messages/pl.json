@@ -10,7 +10,11 @@
     "logout": "Wyloguj się",
     "callUs": "Zadzwoń do nas",
     "chatViber": "Napisz na Viber",
-    "chatTelegram": "Napisz na Telegram"
+    "chatTelegram": "Napisz na Telegram",
+    "quickActions": "Szybkie akcje",
+    "barSeat": "Miejsce",
+    "barParcel": "Paczka",
+    "barCall": "Zadzwoń"
   },
   "auth": {
     "login": "Zaloguj się",
@@ -338,7 +342,9 @@
     "runDeparted": "Ten wyjazd już się odbył — wybierz inny kurs.",
     "invalidPhone": "Nieprawidłowy numer telefonu",
     "required": "Pole wymagane",
-    "tooManyPending": "Masz już zgłoszenia na ten kurs oczekujące na potwierdzenie — zadzwonimy do Ciebie."
+    "contactName": "Twoje imię",
+    "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej podróży.",
+    "runFull": "Na ten kurs jest teraz zbyt wiele zgłoszeń. Zadzwoń do nas, a wszystko zapiszemy."
   },
   "parcelRequest": {
     "eyebrow": "Zgłoszenie paczki",
@@ -371,5 +377,13 @@
     "required": "Pole wymagane",
     "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej paczki.",
     "privacyLink": "Polityka prywatności"
+  },
+  "meta": {
+    "homeTitle": "TransUA: bus i paczki Ukraina ↔ Norwegia, Szwecja",
+    "homeDescription": "Comiesięczne kursy Ukraina ↔ Norwegia od drzwi do drzwi. Zarezerwuj miejsce lub odbiór paczki online, płatność gotówką u kierowcy, bez przedpłaty.",
+    "tripsTitle": "Rozkład kursów Ukraina ↔ Norwegia",
+    "tripsDescription": "Aktualny rozkład: daty wysyłki paczek, wyjazdu i powrotu. Zarezerwuj miejsce w minutę, bez rejestracji.",
+    "parcelRequestTitle": "Odbiór paczki Ukraina ↔ Norwegia",
+    "parcelRequestDescription": "Zgłoś odbiór paczki z domu, bez rejestracji. Oddzwonimy i ustalimy datę oraz cenę."
   }
 }

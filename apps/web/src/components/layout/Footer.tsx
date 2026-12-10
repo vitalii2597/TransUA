@@ -53,7 +53,7 @@ export default function Footer() {
 
           {col(tf('travel'), [
             { href: `/${locale}/trips`, label: t('trips') },
-            { href: `/${locale}/parcels`, label: t('parcels') },
+            { href: `/${locale}/parcels/request`, label: t('parcels') },
           ])}
           {col(tf('account'), [
             { href: `/${locale}/login`, label: t('login') },

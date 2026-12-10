@@ -249,8 +249,11 @@ model BookingRequest {
   scheduleRunId String
   // Restrict: deleting a run must not silently drop customers' requests.
   scheduleRun   ScheduleRun          @relation(fields: [scheduleRunId], references: [id], onDelete: Restrict)
-  userId        String
-  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Set only on requests from before booking went account-free; new requests carry their own contact.
+  userId        String?
+  user          User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Who to call back. Null only on old account-linked requests (the user's name is used there).
+  contactName   String?
   direction     TravelDirection
   passengers    Int
   fromCity      String

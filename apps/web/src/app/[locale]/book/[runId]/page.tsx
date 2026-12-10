@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
-import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 import api from '@/lib/api';
 import { isAuthenticated } from '@/lib/auth';
@@ -21,11 +22,17 @@ type Direction = 'TO_NORWAY' | 'TO_UKRAINE';
 type FormData = {
   direction: Direction;
   passengers: number;
+  contactName: string;
   fromCity: string;
   toCity: string;
   phone: string;
   comment?: string;
+  website?: string; // honeypot, hidden from people
 };
+
+// Same normalisation as the API: people paste "+380 (95) 324 10 20" or "0047…".
+const normalizePhone = (v: string) => v.replace(/[\s\-().]/g, '').replace(/^00/, '+');
+const PHONE = /^\+?[0-9]{9,15}$/;
 
 // Outbound passengers leave on the "passengers" phase date, the return leg on the "return" one.
 const DIRECTION_PHASE = { TO_NORWAY: 'passengers', TO_UKRAINE: 'return' } as const;
@@ -34,7 +41,7 @@ export default function BookRequestPage() {
   const t = useTranslations('bookRequest');
   const tc = useTranslations('common');
   const { locale, runId } = useParams<{ locale: string; runId: string }>();
-  const router = useRouter();
+  const tp = useTranslations('parcelRequest');
   const toast = useToast();
 
   const [run, setRun] = useState<Run | null | undefined>(undefined);
@@ -46,13 +53,27 @@ export default function BookRequestPage() {
     passengers: z.coerce.number().int().min(1).max(8),
     fromCity: z.string().trim().min(1, t('required')).max(100),
     toCity: z.string().trim().min(1, t('required')).max(100),
-    phone: z.string().regex(/^\+?[0-9]{9,15}$/, t('invalidPhone')),
+    contactName: z.string().trim().min(1, t('required')).max(100),
+    phone: z
+      .string()
+      .transform(normalizePhone)
+      .refine((v) => PHONE.test(v), t('invalidPhone')),
     comment: z.string().max(500).optional(),
+    website: z.string().optional(),
   });
 
   const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { direction: 'TO_NORWAY', passengers: 1, fromCity: '', toCity: '', phone: '', comment: '' },
+    defaultValues: {
+      direction: 'TO_NORWAY',
+      passengers: 1,
+      contactName: '',
+      fromCity: '',
+      toCity: '',
+      phone: '',
+      comment: '',
+      website: '',
+    },
   });
   const direction = watch('direction');
 
@@ -62,22 +83,22 @@ export default function BookRequestPage() {
   const departureDate = (r: Run, d: Direction) => r.phases.find((p) => p.type === DIRECTION_PHASE[d])!.date;
 
   useEffect(() => {
-    if (!isAuthenticated()) {
-      router.replace(`/${locale}/login`);
-      return;
-    }
-    Promise.all([api.get('/schedule-runs'), api.get('/users/me')])
-      .then(([runsRes, meRes]) => {
+    // No account needed; a signed-in customer just gets their name and phone prefilled.
+    const me = isAuthenticated() ? api.get('/users/me').then((r) => r.data.data).catch(() => null) : Promise.resolve(null);
+    Promise.all([api.get('/schedule-runs'), me])
+      .then(([runsRes, user]) => {
         const row = (runsRes.data.data as ScheduleRunRow[]).find((r) => r.id === runId);
         const found = row ? toRun(row) : null;
         setRun(found && !(isDeparted(found, 'TO_NORWAY') && isDeparted(found, 'TO_UKRAINE')) ? found : null);
         reset({
           direction: found && isDeparted(found, 'TO_NORWAY') ? 'TO_UKRAINE' : 'TO_NORWAY',
           passengers: 1,
+          contactName: user ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() : '',
           fromCity: '',
           toCity: '',
-          phone: meRes.data.data.phone ?? '',
+          phone: user?.phone ?? '',
           comment: '',
+          website: '',
         });
       })
       .catch(() => {
@@ -89,12 +110,23 @@ export default function BookRequestPage() {
   async function onSubmit(data: FormData) {
     setError('');
     try {
-      await api.post('/booking-requests', { ...data, scheduleRunId: runId, comment: data.comment || undefined });
+      await api.post('/booking-requests', {
+        ...data,
+        scheduleRunId: runId,
+        comment: data.comment?.trim() || undefined,
+        website: data.website || undefined,
+      });
       setSentTo(data.phone);
     } catch (err: any) {
       const code = err.response?.data?.error?.code;
       setError(
-        code === 'RUN_DEPARTED' ? t('runDeparted') : code === 'TOO_MANY_PENDING_REQUESTS' ? t('tooManyPending') : tc('error'),
+        code === 'RUN_DEPARTED'
+          ? t('runDeparted')
+          : code === 'RUN_QUEUE_FULL'
+            ? t('runFull')
+            : err.response?.status === 429
+              ? tp('tooManyAttempts')
+              : tc('error'),
       );
     }
   }
@@ -192,8 +224,12 @@ export default function BookRequestPage() {
             </Field>
           </div>
 
+          <Field label={t('contactName')} htmlFor="contactName" error={errors.contactName?.message}>
+            <Input id="contactName" autoComplete="name" {...register('contactName')} />
+          </Field>
+
           <Field label={t('phone')} htmlFor="phone" error={errors.phone?.message}>
-            <Input id="phone" type="tel" autoComplete="tel" className="font-mono" {...register('phone')} />
+            <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" className="font-mono" {...register('phone')} />
           </Field>
 
           <Field label={t('comment')} htmlFor="comment" error={errors.comment?.message}>
@@ -206,9 +242,21 @@ export default function BookRequestPage() {
             />
           </Field>
 
+          {/* Honeypot: off-screen and skipped by keyboard and screen readers, so only bots fill it */}
+          <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label htmlFor="website">Website</label>
+            <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
+          </div>
+
           <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? tc('loading') : t('submit')}
           </Button>
+          <p className="text-center text-xs text-slate-500">
+            {t('privacyNote')}{' '}
+            <Link href={`/${locale}/privacy`} className="underline hover:text-ink">
+              {tp('privacyLink')}
+            </Link>
+          </p>
         </form>
       </Card>
     </Container>

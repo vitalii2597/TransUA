@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
+import { Trash2 } from 'lucide-react';
 import api from '@/lib/api';
 import { useToast } from '@/components/Toast';
 import { Spinner } from '@/components/Spinner';
@@ -24,7 +25,9 @@ interface BookingRequest {
   status: Status;
   createdAt: string;
   scheduleRun: { month: string; number: number; passengersDate: string; returnDate: string };
-  user: { firstName: string; lastName: string; email: string };
+  contactName: string | null;
+  // Only on requests sent before booking went account-free.
+  user: { firstName: string; lastName: string; email: string } | null;
 }
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -75,6 +78,21 @@ export default function AdminBookingRequestsPage() {
     }
   }
 
+  async function remove(id: string) {
+    if (!confirm(t('confirmDeleteRequest'))) return;
+    setSavingId(id);
+    try {
+      await api.delete(`/admin/booking-requests/${id}`);
+      setRequests((prev) => prev?.filter((r) => r.id !== id) ?? prev);
+      setTotal((n) => n - 1);
+      toast('Deleted', 'success');
+    } catch {
+      toast('Failed to delete', 'error');
+    } finally {
+      setSavingId(null);
+    }
+  }
+
   if (requests === null)
     return (
       <div className="flex justify-center py-20">
@@ -94,7 +112,7 @@ export default function AdminBookingRequestsPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50">
               <tr>
-                {[t('date'), t('run'), t('direction'), t('passengers'), t('route'), t('customer'), t('comment'), t('status')].map((h) => (
+                {[t('date'), t('run'), t('direction'), t('passengers'), t('route'), t('customer'), t('comment'), t('status'), ''].map((h) => (
                   <th key={h} className="whitespace-nowrap px-4 py-3 text-left font-semibold text-slate-600">
                     {h}
                   </th>
@@ -104,7 +122,7 @@ export default function AdminBookingRequestsPage() {
             <tbody>
               {requests.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
+                  <td colSpan={9} className="px-4 py-8 text-center text-slate-500">
                     {tc('noData')}
                   </td>
                 </tr>
@@ -129,11 +147,15 @@ export default function AdminBookingRequestsPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        {r.user.firstName} {r.user.lastName}
+                        {r.contactName ?? (r.user ? `${r.user.firstName} ${r.user.lastName}` : '—')}
                         <br />
                         <span className="font-mono text-xs tabular text-slate-500">{r.phone}</span>
-                        <br />
-                        <span className="text-xs text-slate-500">{r.user.email}</span>
+                        {r.user && (
+                          <>
+                            <br />
+                            <span className="text-xs text-slate-500">{r.user.email}</span>
+                          </>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
                         <span className="block max-w-[220px] whitespace-pre-line break-words">{r.comment ?? '—'}</span>
@@ -152,6 +174,18 @@ export default function AdminBookingRequestsPage() {
                             </option>
                           ))}
                         </select>
+                      </td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => remove(r.id)}
+                          disabled={savingId === r.id}
+                          aria-label={t('deleteRequest')}
+                          title={t('deleteRequest')}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
                       </td>
                     </tr>
                   );

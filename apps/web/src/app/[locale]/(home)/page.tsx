@@ -23,12 +23,15 @@ import {
   startOfDay,
   parseLocalDate,
   isRunDone,
+  phaseStatus,
+  isParcelOpen,
 } from '@/lib/scheduleRun';
 
+// Prices are agreed by phone per trip, so route cards show no price.
 const ROUTES = [
-  { from: 'Kyiv', to: 'Oslo', dur: '~30h', price: '2400' },
-  { from: 'Lviv', to: 'Stockholm', dur: '~24h', price: '2100' },
-  { from: 'Odesa', to: 'Bergen', dur: '~34h', price: '2600' },
+  { from: 'Kyiv', to: 'Oslo', dur: '~30h' },
+  { from: 'Lviv', to: 'Stockholm', dur: '~24h' },
+  { from: 'Odesa', to: 'Bergen', dur: '~34h' },
 ];
 
 export default function HomePage() {
@@ -61,6 +64,13 @@ export default function HomePage() {
 
   const today = startOfDay(new Date());
   const nextRun = (runs ?? []).find((r) => !isRunDone(r, today)) ?? null;
+  const nextRunBookable =
+    !!nextRun &&
+    nextRun.phases.some(
+      (p) => (p.type === 'passengers' || p.type === 'return') && phaseStatus(p, today) !== 'done',
+    );
+  const nextRunParcelOpen =
+    !!nextRun && (isParcelOpen(nextRun, 'TO_NORWAY', today) || isParcelOpen(nextRun, 'TO_UKRAINE', today));
   const nextRunMonthLabel = nextRun
     ? parseLocalDate(`${nextRun.month}-01`).toLocaleDateString(intlLocale, { month: 'long', year: 'numeric' })
     : '';
@@ -136,7 +146,7 @@ export default function HomePage() {
               <Button href={`/${locale}/trips`} size="lg">
                 {t('bookSeat')} <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button href={`/${locale}/parcels`} size="lg" variant="secondary">
+              <Button href={`/${locale}/parcels/request`} size="lg" variant="secondary">
                 {t('orderPickup')}
               </Button>
             </div>
@@ -200,10 +210,22 @@ export default function HomePage() {
                       </div>
                     </dl>
                     <div className="mt-5 flex flex-wrap gap-2.5">
-                      <Button href={`/${locale}/trips`} size="sm">
+                      {/* Straight into this run's forms: one tap fewer than going through /trips */}
+                      <Button
+                        href={nextRunBookable ? `/${locale}/book/${nextRun.id}` : `/${locale}/trips`}
+                        size="sm"
+                      >
                         {t('bookSeat')}
                       </Button>
-                      <Button href={`/${locale}/parcels`} size="sm" variant="secondary">
+                      <Button
+                        href={
+                          nextRunParcelOpen
+                            ? `/${locale}/parcels/request?run=${nextRun.id}`
+                            : `/${locale}/parcels/request`
+                        }
+                        size="sm"
+                        variant="secondary"
+                      >
                         {t('orderPickup')}
                       </Button>
                     </div>
@@ -263,8 +285,8 @@ export default function HomePage() {
                   <RouteLine from={r.from} to={r.to} middle={r.dur} />
                   <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
                     <span className="text-sm text-slate-500">Mercedes Sprinter</span>
-                    <span className="font-mono text-sm text-slate-500 tabular">
-                      from <span className="font-semibold text-ink">{r.price} ₴</span>
+                    <span className="flex items-center gap-1 text-sm font-medium text-brand-600">
+                      {t('viewFullSchedule')} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   </div>
                 </Card>

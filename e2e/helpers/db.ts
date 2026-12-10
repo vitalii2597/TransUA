@@ -67,6 +67,22 @@ export async function deleteBookingRequestsByUser(email: string): Promise<void> 
   }
 }
 
+/**
+ * Removes every booking request whose contact name or comment contains `marker`. Booking requests
+ * are public (no user link), so specs tag theirs with a marker and clean up by it.
+ */
+export async function deleteBookingRequestsByMarker(marker: string): Promise<void> {
+  if (!marker.trim()) throw new Error('deleteBookingRequestsByMarker needs a non-empty marker');
+  const prisma = new PrismaClient();
+  try {
+    await prisma.bookingRequest.deleteMany({
+      where: { OR: [{ contactName: { contains: marker } }, { comment: { contains: marker } }] },
+    });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
 /** Returns the statuses logged for a parcel, oldest first — to check a status change appended a ParcelStatusLog. */
 export async function getParcelStatusLog(parcelId: string): Promise<string[]> {
   const prisma = new PrismaClient();

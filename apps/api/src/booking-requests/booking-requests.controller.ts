@@ -2,18 +2,21 @@ import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { BookingRequestsService } from './booking-requests.service';
 import { CreateBookingRequestDto } from './dto/create-booking-request.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 
-@UseGuards(JwtAuthGuard)
+// Public on purpose: staff call every customer back anyway, so an account adds nothing
+// but a drop-off point on the phone. Same anti-spam pattern as parcel requests.
 @Controller('booking-requests')
 export class BookingRequestsController {
   constructor(private bookingRequestsService: BookingRequestsService) {}
 
-  // Real customers send one request per trip; this blunts scripted flooding of the admin queue.
+  // Per-IP limit; with the honeypot and per-phone cap this blunts scripted flooding of the admin queue.
   @Throttle({ default: { ttl: 60000, limit: 5 } })
+  // Signed-in customers get the request linked to their account, so DELETE /users/me erases it.
+  @UseGuards(OptionalJwtAuthGuard)
   @Post()
-  create(@CurrentUser() user: { id: string }, @Body() dto: CreateBookingRequestDto) {
-    return this.bookingRequestsService.create(user.id, dto);
+  create(@Body() dto: CreateBookingRequestDto, @CurrentUser() user: { id: string } | null) {
+    return this.bookingRequestsService.create(dto, user?.id ?? null);
   }
 }

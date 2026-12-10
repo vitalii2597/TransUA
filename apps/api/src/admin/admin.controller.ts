@@ -84,6 +84,11 @@ export class AdminController {
     return this.adminService.patchBookingRequestStatus(id, dto.status);
   }
 
+  @Delete('booking-requests/:id')
+  deleteBookingRequest(@Param('id') id: string) {
+    return this.adminService.deleteBookingRequest(id);
+  }
+
   @Get('parcel-requests')
   getParcelRequests(
     @Query('page') page?: string,

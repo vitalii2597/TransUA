@@ -10,7 +10,11 @@
     "logout": "Logga ut",
     "callUs": "Ring oss",
     "chatViber": "Skriv på Viber",
-    "chatTelegram": "Skriv på Telegram"
+    "chatTelegram": "Skriv på Telegram",
+    "quickActions": "Snabbval",
+    "barSeat": "Plats",
+    "barParcel": "Paket",
+    "barCall": "Ring"
   },
   "auth": {
     "login": "Logga in",
@@ -338,7 +342,9 @@
     "runDeparted": "Den här avgången har redan gått — välj en annan.",
     "invalidPhone": "Ogiltigt telefonnummer",
     "required": "Obligatoriskt fält",
-    "tooManyPending": "Du har redan förfrågningar på den här avgången som väntar på bekräftelse — vi ringer dig."
+    "contactName": "Ditt namn",
+    "privacyNote": "Dina kontaktuppgifter används bara för att kontakta dig om den här resan.",
+    "runFull": "Det finns för många förfrågningar på den här avgången just nu. Ring oss så ordnar vi det."
   },
   "parcelRequest": {
     "eyebrow": "Paketförfrågan",
@@ -371,5 +377,13 @@
     "required": "Obligatoriskt fält",
     "privacyNote": "Dina kontaktuppgifter används bara för att kontakta dig om detta paket.",
     "privacyLink": "Integritetspolicy"
+  },
+  "meta": {
+    "homeTitle": "TransUA: buss och paket Ukraina ↔ Norge, Sverige",
+    "homeDescription": "Månatliga resor Ukraina ↔ Norge från dörr till dörr. Boka plats eller pakethämtning online, betala kontant till föraren, ingen förskottsbetalning.",
+    "tripsTitle": "Tidtabell Ukraina ↔ Norge",
+    "tripsDescription": "Aktuell tidtabell: datum för paket, avresa och retur. Boka plats på en minut, utan registrering.",
+    "parcelRequestTitle": "Upphämtning av paket Ukraina ↔ Norge",
+    "parcelRequestDescription": "Skicka en förfrågan om pakethämtning hemma, utan registrering. Vi ringer dig och kommer överens om datum och pris."
   }
 }
