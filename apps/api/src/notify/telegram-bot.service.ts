@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -74,9 +74,13 @@ function normPhone(v: string): string {
 // allowed person (see isAllowed) are acted on. Wizard state lives in memory (one API instance): a restart
 // mid-wizard just means starting that request again.
 @Injectable()
-export class TelegramBotService implements OnApplicationBootstrap {
+export class TelegramBotService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(TelegramBotService.name);
   private sessions = new Map<string, Session>();
+  private polling = false;
+  private stopped = false;
+  private pollAbort = new AbortController();
+  private readonly bootedAt = Math.floor(Date.now() / 1000);
 
   constructor(
     private config: ConfigService,
@@ -119,26 +123,90 @@ export class TelegramBotService implements OnApplicationBootstrap {
         ? this.config.get<string>('RAILWAY_PUBLIC_DOMAIN')
         : undefined;
     const base = (explicit || (railway ? `https://${railway}` : '')).replace(/\/+$/, '');
+    const commands = () =>
+      this.telegram.api('setMyCommands', {
+        commands: [
+          { command: 'posylka', description: 'Додати заявку на посилку' },
+          { command: 'misce', description: 'Додати заявку на місце' },
+          { command: 'cancel', description: 'Скасувати поточну заявку' },
+        ],
+        // The wizard only works in private chats, so don't advertise it in the team group.
+        scope: { type: 'all_private_chats' },
+      });
+
+    // No public https address (e.g. running on your own computer): Telegram can't call us, so we
+    // ask it for new messages ourselves (long polling). Same handling, same staff checks.
     if (!base.startsWith('https://')) {
-      this.logger.warn('No https API_PUBLIC_URL / RAILWAY_PUBLIC_DOMAIN: the Telegram bot will not receive messages');
+      // A Railway preview/staging copy must never take the bot away from production by polling.
+      const railwayEnv = this.config.get<string>('RAILWAY_ENVIRONMENT_NAME');
+      if (railwayEnv && railwayEnv !== 'production') {
+        this.logger.warn(`Telegram bot: send-only on Railway environment "${railwayEnv}"`);
+        return;
+      }
+      // The command list is cosmetic: its failure must not keep the bot deaf.
+      commands().catch((err: unknown) => this.logger.warn(err instanceof Error ? err.message : 'setMyCommands failed'));
+      this.logger.log('Telegram bot: no public https URL, receiving messages by polling');
+      this.polling = true;
+      void this.pollLoop();
       return;
     }
+
     const url = `${base}/api/telegram/webhook`;
     this.telegram
       .api('setWebhook', { url, secret_token: secret, allowed_updates: ['message', 'callback_query'] })
-      .then(() =>
-        this.telegram.api('setMyCommands', {
-          commands: [
-            { command: 'posylka', description: 'Додати заявку на посилку' },
-            { command: 'misce', description: 'Додати заявку на місце' },
-            { command: 'cancel', description: 'Скасувати поточну заявку' },
-          ],
-          // The wizard only works in private chats, so don't advertise it in the team group.
-          scope: { type: 'all_private_chats' },
-        }),
-      )
+      .then(commands)
       .then(() => this.logger.log(`Telegram webhook set to ${url}`))
       .catch((err: unknown) => this.logger.error(err instanceof Error ? err.message : 'Telegram setWebhook failed'));
+  }
+
+  // Runs on app.close() (Nest calls it on SIGTERM/SIGINT only with enableShutdownHooks, which
+  // main.ts doesn't use; a killed process simply stops polling).
+  onApplicationShutdown() {
+    this.stopped = true;
+    this.polling = false;
+    this.pollAbort.abort();
+  }
+
+  // Long polling: one getUpdates call waits up to 25s for new messages. Never throws; on errors
+  // (no internet, a second copy of the app polling the same bot = 409) it waits and retries.
+  private async pollLoop() {
+    let offset = 0;
+    let lastError = '';
+    let webhookCleared = false;
+    while (this.polling && !this.stopped) {
+      try {
+        // getUpdates is refused while a webhook is set. Retried here with the same back-off.
+        if (!webhookCleared) {
+          await this.telegram.api('deleteWebhook', {}, undefined, this.pollAbort.signal);
+          webhookCleared = true;
+        }
+        const updates: any[] = await this.telegram.api(
+          'getUpdates',
+          { offset, timeout: 25, allowed_updates: ['message', 'callback_query'] },
+          35_000,
+          this.pollAbort.signal,
+        );
+        lastError = '';
+        for (const update of updates ?? []) {
+          if (this.stopped) return;
+          offset = Math.max(offset, Number(update.update_id) + 1);
+          // Typed while the app was off: the wizard state is gone, so answering each old line
+          // with "Що додати?" would only be noise.
+          const sentAt = Number(update.message?.date ?? 0);
+          if (sentAt && sentAt < this.bootedAt - 120) continue;
+          await this.handleUpdate(update).catch((err: unknown) =>
+            this.logger.error(`Telegram update failed: ${err instanceof Error ? err.message : err}`),
+          );
+        }
+      } catch (err) {
+        if (this.stopped) return;
+        const message = err instanceof Error ? err.message : 'unknown error';
+        // Log each distinct problem once, not every 5 seconds.
+        if (message !== lastError) this.logger.error(`Telegram polling: ${message}`);
+        lastError = message;
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+    }
   }
 
   async handleUpdate(update: any): Promise<void> {

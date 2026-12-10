@@ -140,18 +140,34 @@ export class TelegramService {
 
   // Raw Bot API call for the interactive bot. Rejects on HTTP/Telegram errors (without the URL,
   // which holds the token); callers decide whether that matters.
-  async api(method: string, payload: Record<string, unknown>): Promise<any> {
+  async api(
+    method: string,
+    payload: Record<string, unknown>,
+    timeoutMs = TIMEOUT_MS,
+    cancel?: AbortSignal,
+  ): Promise<any> {
     const token = this.config.get<string>('TELEGRAM_BOT_TOKEN');
     if (!token) throw new Error('TELEGRAM_BOT_TOKEN not set');
-    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    const body = await res.text();
-    if (!res.ok) throw new Error(`Telegram ${method} failed: ${res.status} ${body.slice(0, 300)}`);
-    return JSON.parse(body).result;
+    // Timeout plus an optional caller cancel (shutdown), without AbortSignal.any (Node 20.3+ only).
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const onCancel = () => ctrl.abort();
+    cancel?.addEventListener('abort', onCancel);
+    if (cancel?.aborted) ctrl.abort();
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
+      });
+      const body = await res.text();
+      if (!res.ok) throw new Error(`Telegram ${method} failed: ${res.status} ${body.slice(0, 300)}`);
+      return JSON.parse(body).result;
+    } finally {
+      clearTimeout(timer);
+      cancel?.removeEventListener('abort', onCancel);
+    }
   }
 
   adminButtonFor(page: string) {
