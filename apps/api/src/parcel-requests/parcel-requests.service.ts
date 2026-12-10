@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateParcelRequestDto } from './dto/create-parcel-request.dto';
+import { TelegramService } from '../notify/telegram.service';
 
 // Same phone, same run: a couple of parcels plus one correction; more is almost certainly spam.
 const MAX_PENDING_PER_PHONE_PER_RUN = 3;
@@ -12,7 +13,10 @@ const SILENT_DROP = { data: { id: null }, error: null };
 
 @Injectable()
 export class ParcelRequestsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private telegram: TelegramService,
+  ) {}
 
   async create(dto: CreateParcelRequestDto) {
     // Honeypot tripped: answer like a success so the bot learns nothing, store nothing.
@@ -53,6 +57,8 @@ export class ParcelRequestsService {
         comment: dto.comment?.trim() || null,
       },
     });
+    // Fire-and-forget: never throws, never delays the response.
+    this.telegram.notifyParcelRequest({ ...request, run });
     // Return only the id: the public caller has no business reading anything back.
     return { data: { id: request.id }, error: null };
   }

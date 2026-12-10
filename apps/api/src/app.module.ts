@@ -15,6 +15,7 @@ import { DriverModule } from './driver/driver.module';
 import { ScheduleRunsModule } from './schedule-runs/schedule-runs.module';
 import { BookingRequestsModule } from './booking-requests/booking-requests.module';
 import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
+import { NotifyModule } from './notify/notify.module';
 import { ParcelRequestsController } from './parcel-requests/parcel-requests.controller';
 import { BookingRequestsController } from './booking-requests/booking-requests.controller';
 
@@ -42,6 +43,7 @@ const throttleDisabled = () => process.env.THROTTLE_DISABLED === 'true';
       skipIf: throttleDisabled,
     }),
     PrismaModule,
+    NotifyModule,
     AuthModule,
     UsersModule,
     TripsModule,
