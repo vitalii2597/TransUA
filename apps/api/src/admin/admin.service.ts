@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, TripStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { PatchRoleDto } from './dto/patch-role.dto';
@@ -86,6 +86,7 @@ export class AdminService {
   }
 
   async getTrips(page = 1, limit = 20) {
+    ({ page, limit } = clampPaging(page, limit));
     const skip = (page - 1) * limit;
     const [trips, total] = await Promise.all([
       this.prisma.trip.findMany({
@@ -108,14 +109,15 @@ export class AdminService {
     return { data: trip, error: null };
   }
 
-  async patchTripStatus(tripId: string, status: string) {
+  async patchTripStatus(tripId: string, status: TripStatus) {
     const trip = await this.prisma.trip.findUnique({ where: { id: tripId } });
     if (!trip) throw new NotFoundException({ code: 'TRIP_NOT_FOUND', message: 'Trip not found' });
-    const updated = await this.prisma.trip.update({ where: { id: tripId }, data: { status: status as any } });
+    const updated = await this.prisma.trip.update({ where: { id: tripId }, data: { status } });
     return { data: updated, error: null };
   }
 
   async getParcels(page = 1, limit = 20) {
+    ({ page, limit } = clampPaging(page, limit));
     const skip = (page - 1) * limit;
     const [parcels, total] = await Promise.all([
       this.prisma.parcelOrder.findMany({
@@ -133,6 +135,9 @@ export class AdminService {
   }
 
   async getScheduleRuns(page = 1, limit = 20) {
+    // The admin page loads up to 1000 runs and paginates client-side, so allow more than clampPaging's 100.
+    ({ page } = clampPaging(page, limit));
+    limit = Number.isFinite(limit) ? Math.min(1000, Math.max(1, Math.floor(limit))) : 20;
     const skip = (page - 1) * limit;
     const [runs, total] = await Promise.all([
       this.prisma.scheduleRun.findMany({

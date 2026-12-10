@@ -257,9 +257,6 @@
     "phone": "Telefon",
     "updateStatus": "Uppdatera status",
     "noTrips": "Du har inga tilldelade resor",
-    "broadcastGps": "Starta GPS",
-    "stopGps": "Stoppa GPS",
-    "gpsActive": "GPS aktiv",
     "confirmAdvance": "Ändra resestatus?"
   },
   "cookie": {
@@ -372,7 +369,8 @@
     "backToSchedule": "Till tidtabellen",
     "noRuns": "Det finns inga resor öppna för förfrågningar just nu. Kolla tidtabellen senare.",
     "runClosed": "Förfrågningar för denna resa är stängda, välj en annan.",
-    "tooManyAttempts": "För många försök. Vänta en minut och försök igen.",
+    "runFull": "Vi tar tillfälligt inte emot förfrågningar på nätet för den här resan. Ring oss så noterar vi det.",
+    "tooManyAttempts": "För många försök. Försök igen senare eller ring oss.",
     "invalidPhone": "Ogiltigt telefonnummer",
     "required": "Obligatoriskt fält",
     "privacyNote": "Dina kontaktuppgifter används bara för att kontakta dig om detta paket.",

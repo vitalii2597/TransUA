@@ -156,7 +156,9 @@ export default function ParcelRequestPage() {
       setError(
         code === 'RUN_CLOSED'
           ? t('runClosed')
-          : err.response?.status === 429
+          : code === 'RUN_FULL'
+            ? t('runFull')
+            : err.response?.status === 429
               ? t('tooManyAttempts')
               : tc('error'),
       );
