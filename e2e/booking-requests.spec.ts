@@ -24,16 +24,16 @@ const todayUtc = () => {
   return d;
 };
 
-// Uses the existing 2026-11 run: this suite never creates or deletes schedule runs.
+// Uses an existing upcoming run (the seed creates runs relative to today): this suite never creates or deletes schedule runs.
 async function upcomingRun(request: APIRequestContext): Promise<RunRow> {
   const run = (await getRuns(request)).find((r) => new Date(r.passengersDate) >= todayUtc());
-  expect(run, 'expected an upcoming schedule run (e.g. 2026-11) in the DB').toBeTruthy();
+  expect(run, 'expected an upcoming schedule run in the DB (run the seed)').toBeTruthy();
   return run!;
 }
 
 async function pastRun(request: APIRequestContext): Promise<RunRow> {
   const run = (await getRuns(request)).find((r) => new Date(r.returnDate) < todayUtc());
-  expect(run, 'expected a fully past schedule run (e.g. 2026-07) in the DB').toBeTruthy();
+  expect(run, 'expected a fully past schedule run in the DB (run the seed)').toBeTruthy();
   return run!;
 }
 

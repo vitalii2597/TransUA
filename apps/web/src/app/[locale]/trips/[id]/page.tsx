@@ -67,7 +67,16 @@ export default function TripDetailPage() {
 
   const intlLocale = { uk: 'uk-UA', no: 'nb-NO', sv: 'sv-SE', pl: 'pl-PL' }[locale] ?? 'en-GB';
   const fmt = (d: string) =>
-    new Date(d).toLocaleString(intlLocale, { dateStyle: 'long', timeStyle: 'short', timeZoneName: 'short' });
+    // Intl throws "Invalid option" when dateStyle/timeStyle are mixed with
+    // timeZoneName, so spell the long date + short time out field by field.
+    new Date(d).toLocaleString(intlLocale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    });
 
   function addPassenger() {
     if (passengers.length >= 3) return;
