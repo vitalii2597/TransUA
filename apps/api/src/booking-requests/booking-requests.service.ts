@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException, ServiceUnavailableException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingRequestDto } from './dto/create-booking-request.dto';
 
@@ -40,8 +40,8 @@ export class BookingRequestsService {
     ]);
     if (pendingForRun >= MAX_PENDING_PER_RUN) {
       this.logger.warn(`Run ${run.id} hit ${MAX_PENDING_PER_RUN} NEW booking requests; new ones are refused`);
-      throw new ServiceUnavailableException({
-        code: 'RUN_QUEUE_FULL',
+      throw new ConflictException({
+        code: 'RUN_FULL',
         message: 'Too many open requests for this run, please call us',
       });
     }

@@ -122,7 +122,7 @@ export default function BookRequestPage() {
       setError(
         code === 'RUN_DEPARTED'
           ? t('runDeparted')
-          : code === 'RUN_QUEUE_FULL'
+          : code === 'RUN_FULL'
             ? t('runFull')
             : err.response?.status === 429
               ? tp('tooManyAttempts')
