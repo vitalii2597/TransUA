@@ -48,64 +48,39 @@ async function main() {
     ],
   });
 
-  // Real published Ukraine <-> Norway courier+passenger cycle (from the
-  // WhatsApp broadcast this used to be hand-copied from into trips/page.tsx).
-  await prisma.scheduleRun.createMany({
-    data: [
-      {
-        month: '2026-07',
-        number: 1,
-        parcelsDate: new Date('2026-07-05'),
-        parcelsCutoff: new Date('2026-07-04'),
-        passengersDate: new Date('2026-07-07'),
-        destinationStart: new Date('2026-07-09'),
-        destinationEnd: new Date('2026-07-12'),
-        returnDate: new Date('2026-07-12'),
-      },
-      {
-        month: '2026-07',
-        number: 2,
-        parcelsDate: new Date('2026-07-19'),
-        parcelsCutoff: new Date('2026-07-18'),
-        passengersDate: new Date('2026-07-21'),
-        destinationStart: new Date('2026-07-23'),
-        destinationEnd: new Date('2026-07-26'),
-        returnDate: new Date('2026-07-26'),
-      },
-      {
-        month: '2026-08',
-        number: 1,
-        parcelsDate: new Date('2026-08-02'),
-        parcelsCutoff: new Date('2026-08-01'),
-        passengersDate: new Date('2026-08-04'),
-        destinationStart: new Date('2026-08-06'),
-        destinationEnd: new Date('2026-08-09'),
-        returnDate: new Date('2026-08-09'),
-      },
-      {
-        month: '2026-08',
-        number: 2,
-        parcelsDate: new Date('2026-08-16'),
-        parcelsCutoff: new Date('2026-08-15'),
-        passengersDate: new Date('2026-08-18'),
-        destinationStart: new Date('2026-08-20'),
-        destinationEnd: new Date('2026-08-23'),
-        returnDate: new Date('2026-08-23'),
-      },
-      {
-        month: '2026-08',
-        number: 3,
-        parcelsDate: new Date('2026-08-30'),
-        parcelsCutoff: new Date('2026-08-29'),
-        passengersDate: new Date('2026-09-01'),
-        destinationStart: new Date('2026-09-03'),
-        destinationEnd: new Date('2026-09-06'),
-        returnDate: new Date('2026-09-06'),
-      },
-    ],
+  // Ukraine <-> Norway courier+passenger cycle, every 14 days. Dates are
+  // relative to today (UTC midnight) so a fresh seed always has finished
+  // runs, one in progress and bookable upcoming ones (the booking-request
+  // e2e suite needs both a fully past run and an upcoming one). Offsets
+  // between the phases match AdminService.createScheduleRun.
+  const todayUtc = new Date();
+  todayUtc.setUTCHours(0, 0, 0, 0);
+  const utcDay = (base: Date, days: number) => new Date(base.getTime() + days * 86_400_000);
+
+  const runNumberByMonth = new Map<string, number>();
+  const scheduleRuns = [-35, -21, -7, 7, 21, 35].map((offset) => {
+    const parcelsDate = utcDay(todayUtc, offset);
+    const passengersDate = utcDay(parcelsDate, 2);
+    const destinationStart = utcDay(passengersDate, 2);
+    const destinationEnd = utcDay(destinationStart, 3);
+    const month = parcelsDate.toISOString().slice(0, 7);
+    const number = (runNumberByMonth.get(month) ?? 0) + 1;
+    runNumberByMonth.set(month, number);
+    return {
+      month,
+      number,
+      parcelsDate,
+      parcelsCutoff: utcDay(parcelsDate, -1),
+      passengersDate,
+      destinationStart,
+      destinationEnd,
+      returnDate: destinationEnd,
+    };
   });
 
-  console.log(`Seeded ${routes.length} routes, 11 trips, and 5 schedule runs`);
+  await prisma.scheduleRun.createMany({ data: scheduleRuns });
+
+  console.log(`Seeded ${routes.length} routes, 11 trips, and ${scheduleRuns.length} schedule runs`);
 }
 
 main()
