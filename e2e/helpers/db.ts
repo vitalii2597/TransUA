@@ -180,3 +180,49 @@ export async function scheduleRunExists(id: string): Promise<boolean> {
     await prisma.$disconnect();
   }
 }
+
+/**
+ * Bulk-inserts `count` NEW parcel requests on a run (one query) — lets a spec fill a run up to its
+ * pending cap without going through the throttled API. Cleaned up by `deleteScheduleRuns`.
+ */
+export async function createParcelRequests(
+  scheduleRunId: string,
+  count: number,
+  direction: 'TO_NORWAY' | 'TO_UKRAINE' = 'TO_UKRAINE',
+): Promise<void> {
+  const prisma = new PrismaClient();
+  try {
+    await prisma.parcelRequest.createMany({
+      data: Array.from({ length: count }, (_, i) => ({
+        scheduleRunId,
+        direction,
+        senderName: `E2E Filler ${i}`,
+        phone: `+4790${String(i).padStart(6, '0')}`,
+        pickupAddress: 'Fillergata 1',
+      })),
+    });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/** Deletes routes by id — test cleanup for routes an e2e admin created. */
+export async function deleteRoutes(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const prisma = new PrismaClient();
+  try {
+    await prisma.route.deleteMany({ where: { id: { in: ids } } });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/** Counts the password-reset tokens stored for `email`'s account (used or not). */
+export async function countResetTokens(email: string): Promise<number> {
+  const prisma = new PrismaClient();
+  try {
+    return await prisma.passwordResetToken.count({ where: { user: { email } } });
+  } finally {
+    await prisma.$disconnect();
+  }
+}

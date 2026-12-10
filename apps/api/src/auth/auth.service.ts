@@ -10,6 +10,12 @@ import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+// Stops forgot-password from being used to flood someone's inbox (and burn our SendGrid
+// sender reputation) from rotating IPs: per account, one email per 5 min and 10 per day.
+// Trade-off: whoever burns the daily cap pauses new emails for that account until the window
+// rolls, but every email sent still carries a working link (valid 1h).
+const RESET_COOLDOWN_MS = 5 * 60 * 1000;
+const RESET_MAX_PER_DAY = 10;
 const LOCALES = ['uk', 'no', 'sv', 'pl'];
 
 // Refresh tokens are high-entropy signed JWTs, not user-chosen secrets, so a fast
@@ -99,10 +105,23 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (!user) return;
 
+    const now = new Date();
+    const recent = await this.prisma.passwordResetToken.findMany({
+      where: { userId: user.id, createdAt: { gte: new Date(now.getTime() - 24 * 60 * 60 * 1000) } },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    });
+    if (recent.length >= RESET_MAX_PER_DAY) return;
+    if (recent[0] && now.getTime() - recent[0].createdAt.getTime() < RESET_COOLDOWN_MS) return;
+
     const token = randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+    const expiresAt = new Date(now.getTime() + RESET_TOKEN_TTL_MS);
     await this.prisma.$transaction([
-      this.prisma.passwordResetToken.deleteMany({ where: { userId: user.id, usedAt: null } }),
+      // Expire (rather than delete) older unused links, so they still count toward the daily cap.
+      this.prisma.passwordResetToken.updateMany({
+        where: { userId: user.id, usedAt: null, expiresAt: { gt: now } },
+        data: { expiresAt: now },
+      }),
       this.prisma.passwordResetToken.create({ data: { userId: user.id, tokenHash: hashToken(token), expiresAt } }),
     ]);
 
@@ -147,11 +166,12 @@ export class AuthService {
   private async generateTokens(userId: string, email: string, role: string) {
     const payload = { sub: userId, email, role };
     const [accessToken, refreshToken] = await Promise.all([
-      this.jwt.signAsync(payload, {
+      // `typ` keeps a refresh token from ever passing as an access token (JwtStrategy checks it).
+      this.jwt.signAsync({ ...payload, typ: 'access' }, {
         secret: this.config.get('JWT_ACCESS_SECRET'),
         expiresIn: this.config.get('JWT_ACCESS_EXPIRES_IN') || '15m',
       }),
-      this.jwt.signAsync(payload, {
+      this.jwt.signAsync({ ...payload, typ: 'refresh' }, {
         secret: this.config.get('JWT_REFRESH_SECRET'),
         expiresIn: this.config.get('JWT_REFRESH_EXPIRES_IN') || '7d',
       }),

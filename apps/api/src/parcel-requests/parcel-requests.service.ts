@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateParcelRequestDto } from './dto/create-parcel-request.dto';
 
@@ -6,8 +6,8 @@ import { CreateParcelRequestDto } from './dto/create-parcel-request.dto';
 const MAX_PENDING_PER_PHONE_PER_RUN = 3;
 // Backstop against a flood from rotating IPs/made-up phones: far above a real run's volume.
 const MAX_PENDING_PER_RUN = 300;
-// Over a cap we answer like a success and store nothing: a distinct error would let anyone
-// probe whether a phone has pending requests, or lock a real customer out by filling their cap.
+// Over the per-phone cap we answer like a success and store nothing: a distinct error would let
+// anyone probe whether a phone has pending requests, or lock a real customer out by filling their cap.
 const SILENT_DROP = { data: { id: null }, error: null };
 
 @Injectable()
@@ -35,7 +35,12 @@ export class ParcelRequestsService {
       this.prisma.parcelRequest.count({ where: { phone: dto.phone, scheduleRunId: run.id, status: 'NEW' } }),
       this.prisma.parcelRequest.count({ where: { scheduleRunId: run.id, status: 'NEW' } }),
     ]);
-    if (pendingForPhone >= MAX_PENDING_PER_PHONE_PER_RUN || pendingForRun >= MAX_PENDING_PER_RUN) return SILENT_DROP;
+    if (pendingForPhone >= MAX_PENDING_PER_PHONE_PER_RUN) return SILENT_DROP;
+    // A full run queue is answered openly: a fake success here would let a flood make real
+    // customers' requests vanish while they believe they were sent. The error tells them to call.
+    if (pendingForRun >= MAX_PENDING_PER_RUN) {
+      throw new ConflictException({ code: 'RUN_FULL', message: 'Online requests for this run are paused, please call us' });
+    }
 
     const request = await this.prisma.parcelRequest.create({
       data: {

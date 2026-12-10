@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { TripStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -33,14 +34,14 @@ export class DriverService {
     return { data: bookings, error: null };
   }
 
-  async updateTripStatus(driverId: string, tripId: string, status: string) {
+  async updateTripStatus(driverId: string, tripId: string, status: TripStatus) {
     const trip = await this.prisma.trip.findUnique({ where: { id: tripId } });
     if (!trip) throw new NotFoundException({ code: 'TRIP_NOT_FOUND', message: 'Trip not found' });
     if (trip.driverId !== driverId) throw new ForbiddenException({ code: 'FORBIDDEN', message: 'Not your trip' });
 
     const updated = await this.prisma.trip.update({
       where: { id: tripId },
-      data: { status: status as any },
+      data: { status },
     });
     return { data: updated, error: null };
   }
