@@ -4,7 +4,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { PHONE } from '../common/transforms';
 import { TelegramService, DIRECTION_LABEL, clean, day, runLabel } from './telegram.service';
-import { ListKind, buildListPages } from './telegram-lists';
+import { ListKind, buildListPages, buildRequestCard } from './telegram-lists';
 
 type Direction = 'TO_NORWAY' | 'TO_UKRAINE';
 type Flow = 'parcel' | 'booking';
@@ -71,6 +71,18 @@ const MENU = {
 const MENU_PROMPT = 'Що робимо?';
 // List buttons carry no session: "lp"/"lb" + run id + page. Max 64 bytes: 3 + 36 + 1 + digits.
 const LIST_PREFIX: Record<ListKind, string> = { parcel: 'lp', booking: 'lb' };
+// Request card buttons, also session-free: "ro:p:<id>:<page>" opens one request, "rs:p:<id>:<N|C|X>:<page>"
+// sets its status from the one the card showed (p = parcel, b = booking; page = the list page to go back
+// to). Max 50 bytes, Telegram allows 64.
+const KIND_CODE: Record<ListKind, string> = { parcel: 'p', booking: 'b' };
+const STATUS_CODE = { N: 'NEW', C: 'CONFIRMED', X: 'CANCELLED' } as const;
+type RequestStatus = (typeof STATUS_CODE)[keyof typeof STATUS_CODE];
+const NUMBERS_PER_ROW = 5;
+
+// The Telegram user id part of a session key ("chatId:userId"), for the log.
+function staffIdOf(key: string): string {
+  return key.split(':')[1] ?? '?';
+}
 
 // Same normalisation as the public DTOs (common/transforms.ts).
 function normPhone(v: string): string {
@@ -327,6 +339,14 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     }
     const list = /^(lp|lb):([0-9a-f-]{36}):(\d{1,4})$/.exec(data);
     if (list) return this.showList(chatId, list[1] === 'lp' ? 'parcel' : 'booking', list[2], Number(list[3]), messageId);
+    const open = /^ro:([pb]):([0-9a-f-]{36}):(\d{1,4})$/.exec(data);
+    if (open) return this.showRequest(chatId, open[1] === 'p' ? 'parcel' : 'booking', open[2], Number(open[3]), messageId);
+    const set = /^rs:([pb]):([0-9a-f-]{36}):([NCX]):([NCX]):(\d{1,4})$/.exec(data);
+    if (set) {
+      const kind = set[1] === 'p' ? 'parcel' : 'booking';
+      const code = (c: string) => STATUS_CODE[c as keyof typeof STATUS_CODE];
+      return this.setStatus(chatId, staffIdOf(key), kind, set[2], code(set[3]), code(set[4]), Number(set[5]), messageId);
+    }
     const [kind, nonce, arg] = data.split(':');
     const s = this.session(key);
     // A button from an older (finished or cancelled) wizard: never act on the current one.
@@ -548,12 +568,21 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     const nav = [];
     if (p > 0) nav.push({ text: '◀ Назад', callback_data: cb(p - 1) });
     if (p < pages.length - 1) nav.push({ text: 'Далі ▶', callback_data: cb(p + 1) });
+    // One button per request on this page, labelled with its number in the list: opens its card.
+    const { ids, first } = pages[p];
+    const numbers = ids.map((id, i) => ({
+      text: String(first + i),
+      callback_data: `ro:${KIND_CODE[kind]}:${id}:${p}`,
+    }));
+    const numberRows = [];
+    for (let i = 0; i < numbers.length; i += NUMBERS_PER_ROW) numberRows.push(numbers.slice(i, i + NUMBERS_PER_ROW));
     const admin = this.telegram.adminButtonFor(kind === 'parcel' ? 'parcel-requests' : 'booking-requests');
     return this.show(
       chatId,
-      pages[p],
+      pages[p].text,
       {
         inline_keyboard: [
+          ...numberRows,
           ...(nav.length ? [nav] : []),
           [
             { text: '🔄 Оновити', callback_data: cb(p) },
@@ -564,6 +593,69 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
       },
       messageId,
     );
+  }
+
+  private findRequest(kind: ListKind, id: string) {
+    return kind === 'parcel'
+      ? this.prisma.parcelRequest.findUnique({ where: { id }, include: { scheduleRun: true } })
+      : this.prisma.bookingRequest.findUnique({
+          where: { id },
+          include: { scheduleRun: true, user: { select: { firstName: true, lastName: true } } },
+        });
+  }
+
+  // One request with buttons to change its status, drawn in place of the list (◀ back to the same page).
+  // Status buttons depend on the current status; a cancelled one can be brought back with one tap, so
+  // a mistaken "Скасувати" needs no confirmation step.
+  private async showRequest(chatId: number, kind: ListKind, id: string, page: number, messageId?: number, note?: string) {
+    const r = await this.findRequest(kind, id);
+    if (!r) {
+      return this.show(chatId, 'Заявку не знайдено (її могли видалити в адмінці).', {
+        inline_keyboard: [[{ text: '↩ До рейсів', callback_data: `lr:${kind}` }]],
+      }, messageId);
+    }
+    const k = KIND_CODE[kind];
+    const shown = (Object.keys(STATUS_CODE) as (keyof typeof STATUS_CODE)[]).find((c) => STATUS_CODE[c] === r.status);
+    const set = (code: keyof typeof STATUS_CODE) => `rs:${k}:${r.id}:${shown}:${code}:${page}`;
+    const confirm = { text: kind === 'parcel' ? '✅ Записати' : '✅ Підтвердити', callback_data: set('C') };
+    const cancel = { text: '✖️ Скасувати', callback_data: set('X') };
+    const statusRow =
+      r.status === 'NEW'
+        ? [confirm, cancel]
+        : r.status === 'CONFIRMED'
+          ? [{ text: '🆕 Повернути в нові', callback_data: set('N') }, cancel]
+          : [{ text: '↩ Відновити (як нову)', callback_data: set('N') }];
+    const card = buildRequestCard(kind, r.scheduleRun, r);
+    return this.show(chatId, note ? `${note}\n\n${card}` : card, {
+      inline_keyboard: [
+        statusRow,
+        [{ text: '📋 До списку', callback_data: `${LIST_PREFIX[kind]}:${r.scheduleRunId}:${page}` }],
+      ],
+    }, messageId);
+  }
+
+  private async setStatus(
+    chatId: number,
+    staffId: string,
+    kind: ListKind,
+    id: string,
+    was: RequestStatus,
+    status: RequestStatus,
+    page: number,
+    messageId?: number,
+  ) {
+    // Only if the status is still the one the card showed: a colleague may have changed it from
+    // another card or the admin panel meanwhile, and an old card must not silently undo that.
+    // A deleted request matches nothing too; the redraw below then says it's gone.
+    const where = { id, status: was };
+    const { count } =
+      kind === 'parcel'
+        ? await this.prisma.parcelRequest.updateMany({ where, data: { status } })
+        : await this.prisma.bookingRequest.updateMany({ where, data: { status } });
+    // Ids only: no customer data in the log.
+    if (count) this.logger.log(`Telegram staff ${staffId} set ${kind} request ${id} to ${status}`);
+    const note = count || was === status ? undefined : '⚠️ Статус уже хтось змінив. Ось актуальний, глянь і натисни ще раз, якщо треба.';
+    return this.showRequest(chatId, kind, id, page, messageId, note);
   }
 
   private async save(key: string, chatId: number, s: Session) {
