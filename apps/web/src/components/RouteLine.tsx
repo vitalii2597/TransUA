@@ -36,7 +36,7 @@ export function RouteLine({
           aria-hidden="true"
         />
         {middle && (
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2 font-mono text-xs text-slate-500 tabular">
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-white px-2 font-mono text-xs text-slate-500 tabular">
             {middle}
           </span>
         )}

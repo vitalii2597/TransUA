@@ -95,6 +95,7 @@
     "parcelFrom": "från [PRIS] €",
     "popularRoutesEyebrow": "Populära rutter",
     "popularRoutesTitle": "Fasta avgångar åt båda hållen",
+    "routeHours": "~{hours} tim",
     "allRoutes": "Hela tidtabellen",
     "howItWorksEyebrow": "Så fungerar det",
     "howItWorksTitle": "Från förfrågan till resa — 4 steg",
@@ -248,7 +249,24 @@
     "pickupAddress": "Hämtadress",
     "pickupDate": "Hämtdatum",
     "confirmDeleteRequest": "Radera denna förfrågan permanent?",
-    "deleteRequest": "Radera förfrågan"
+    "deleteRequest": "Radera förfrågan",
+    "routes": "Rutter på webbplatsen",
+    "addRoute": "Lägg till rutt",
+    "routesHint": "Dessa rutter visas på startsidan under «Fasta avgångar». Dolda rutter syns inte för kunder.",
+    "routesEmpty": "Inga rutter än. Tills dess är blocket på startsidan dolt.",
+    "routeOriginCountry": "Land från",
+    "routeDestinationCountry": "Land till",
+    "routeCityPlaceholderFrom": "t.ex. Kyiv",
+    "routeCityPlaceholderTo": "t.ex. Oslo",
+    "routeHours": "Timmar på vägen",
+    "routeHoursShort": "~{hours} tim",
+    "routeHidden": "Dold",
+    "routeHide": "Dölj från webbplatsen",
+    "routeShow": "Visa på webbplatsen",
+    "routeSaved": "Sparat",
+    "routeSaveFailed": "Kunde inte spara",
+    "routesLoadFailed": "Kunde inte ladda rutterna",
+    "confirmDeleteRoute": "Ta bort den här rutten?"
   },
   "driver": {
     "title": "Förarens panel",
@@ -260,12 +278,6 @@
     "updateStatus": "Uppdatera status",
     "noTrips": "Du har inga tilldelade resor",
     "confirmAdvance": "Ändra resestatus?"
-  },
-  "cookie": {
-    "message": "Vi använder endast nödvändiga cookies för autentisering.",
-    "privacyPolicy": "Integritetspolicy",
-    "accept": "Godkänn",
-    "decline": "Avvisa"
   },
   "parcels": {
     "title": "Skicka paket",

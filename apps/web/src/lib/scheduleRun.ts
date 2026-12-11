@@ -93,6 +93,20 @@ export function isRunDone(run: Run, today: Date): boolean {
   return today.getTime() > startOfDay(parseLocalDate(lastPhase.endDate ?? lastPhase.date)).getTime();
 }
 
+// The run to feature as "next": the earliest one with a departure from Ukraine (parcels or
+// passengers) today or later. If none is scheduled, fall back to a run that is still underway.
+// Runs come sorted by parcelsDate ascending from GET /schedule-runs.
+export function pickNextRun(runs: Run[], today: Date): Run | null {
+  const upcoming = runs.find((r) =>
+    r.phases.some(
+      (p) =>
+        (p.type === 'parcels' || p.type === 'passengers') &&
+        startOfDay(parseLocalDate(p.date)).getTime() >= today.getTime(),
+    ),
+  );
+  return upcoming ?? runs.find((r) => !isRunDone(r, today)) ?? null;
+}
+
 export function groupByMonth(runs: Run[]) {
   const groups: { month: string; runs: Run[] }[] = [];
   for (const run of runs) {

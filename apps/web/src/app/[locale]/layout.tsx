@@ -15,7 +15,6 @@ const fontVars = `${inter.variable} ${unbounded.variable} ${jetbrains.variable}`
 
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import CookieBanner from '@/components/CookieBanner';
 import { ToastProvider } from '@/components/Toast';
 import NextTopLoader from 'nextjs-toploader';
 import MobileActionBar from '@/components/layout/MobileActionBar';
@@ -72,7 +71,6 @@ export default async function LocaleLayout({
             <main id="main-content" className="flex-1">{children}</main>
             <Footer />
             <MobileActionBar />
-            <CookieBanner />
           </ToastProvider>
         </NextIntlClientProvider>
       </body>

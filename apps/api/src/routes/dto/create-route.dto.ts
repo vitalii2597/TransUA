@@ -1,9 +1,3 @@
-import { IsString, IsInt, Min, Max, MaxLength, Matches } from 'class-validator';
-
-export class CreateRouteDto {
-  @IsString() @Matches(/\S/) @MaxLength(60) originCountry!: string;
-  @IsString() @Matches(/\S/) @MaxLength(60) destinationCountry!: string;
-  @IsString() @Matches(/\S/) @MaxLength(100) originCity!: string;
-  @IsString() @Matches(/\S/) @MaxLength(100) destinationCity!: string;
-  @IsInt() @Min(1) @Max(200) durationHours!: number;
-}
+// Same rules as the admin routes form (/admin/routes): country codes UA/PL/SE/NO and cleaned
+// one-line city names, so a route created here always renders on the home page and admin list.
+export { CreateAdminRouteDto as CreateRouteDto } from '../../admin/dto/route.dto';
