@@ -40,6 +40,8 @@ const nextConfig = {
   // No page uses next/image. Turning the optimizer off removes the /_next/image endpoint,
   // which has critical advisories (sharp/libheif) with no fix on Next 14.
   images: { unoptimized: true },
+  // Don't advertise the framework in an X-Powered-By header.
+  poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
