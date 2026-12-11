@@ -47,7 +47,7 @@ Shared by every Claude working on this repo: the cloud sessions and the local Cl
 ### Frontend
 | Technology | Version | Use |
 |---|---|---|
-| Next.js | 14 | App Router + SSR |
+| Next.js | 15.5 | App Router + SSR (React 19) |
 | TypeScript | 5 | Language |
 | Tailwind CSS | 3 | Styles + custom fjord/sun/arctic palette |
 | next-intl | 3 | i18n (uk/no/sv/pl) |
