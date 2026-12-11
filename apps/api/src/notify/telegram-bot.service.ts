@@ -4,6 +4,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { PHONE } from '../common/transforms';
 import { TelegramService, DIRECTION_LABEL, clean, day, runLabel } from './telegram.service';
+import { ListKind, buildListPages } from './telegram-lists';
 
 type Direction = 'TO_NORWAY' | 'TO_UKRAINE';
 type Flow = 'parcel' | 'booking';
@@ -61,8 +62,15 @@ const MENU = {
   inline_keyboard: [
     [{ text: '📦 Нова посилка', callback_data: 'flow:parcel' }],
     [{ text: '🚌 Нове місце', callback_data: 'flow:booking' }],
+    [
+      { text: '📋 Список посилок', callback_data: 'list:parcel' },
+      { text: '📋 Список пасажирів', callback_data: 'list:booking' },
+    ],
   ],
 };
+const MENU_PROMPT = 'Що робимо?';
+// List buttons carry no session: "lp"/"lb" + run id + page. Max 64 bytes: 3 + 36 + 1 + digits.
+const LIST_PREFIX: Record<ListKind, string> = { parcel: 'lp', booking: 'lb' };
 
 // Same normalisation as the public DTOs (common/transforms.ts).
 function normPhone(v: string): string {
@@ -128,6 +136,8 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
         commands: [
           { command: 'posylka', description: 'Додати заявку на посилку' },
           { command: 'misce', description: 'Додати заявку на місце' },
+          { command: 'posylky', description: 'Список посилок по рейсу' },
+          { command: 'pasazhyry', description: 'Список пасажирів по рейсу' },
           { command: 'cancel', description: 'Скасувати поточну заявку' },
         ],
         // The wizard only works in private chats, so don't advertise it in the team group.
@@ -191,7 +201,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
           if (this.stopped) return;
           offset = Math.max(offset, Number(update.update_id) + 1);
           // Typed while the app was off: the wizard state is gone, so answering each old line
-          // with "Що додати?" would only be noise.
+          // with the menu would only be noise.
           const sentAt = Number(update.message?.date ?? 0);
           if (sentAt && sentAt < this.bootedAt - 120) continue;
           await this.handleUpdate(update).catch((err: unknown) =>
@@ -227,8 +237,8 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
         await this.say(
           chatId,
           hasStaffList
-            ? 'Заявки додаються в особистому чаті з ботом: відкрий бота й натисни Start.'
-            : 'Щоб додавати заявки, впиши свій Telegram id у TELEGRAM_STAFF_IDS на сервері, потім пиши боту в особисті.',
+            ? 'Заявки й списки є в особистому чаті з ботом: відкрий бота й натисни Start.'
+            : 'Щоб додавати заявки й дивитися списки, впиши свій Telegram id у TELEGRAM_STAFF_IDS на сервері, потім пиши боту в особисті.',
         );
       }
       return;
@@ -237,7 +247,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     const key = `${chatId}:${from.id}`;
     if (cb) {
       await this.telegram.api('answerCallbackQuery', { callback_query_id: cb.id }).catch(() => undefined);
-      await this.onButton(key, chatId, String(cb.data ?? ''));
+      await this.onButton(key, chatId, String(cb.data ?? ''), Number(msg?.message_id) || undefined);
     } else if (typeof msg.text === 'string') {
       await this.onText(key, chatId, msg.text);
     }
@@ -275,12 +285,14 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     const command = text.startsWith('/') ? text.split(/[\s@]/)[0].toLowerCase() : null;
     if (command === '/posylka') return this.start(key, chatId, 'parcel');
     if (command === '/misce') return this.start(key, chatId, 'booking');
+    if (command === '/posylky') return this.listRuns(chatId, 'parcel');
+    if (command === '/pasazhyry') return this.listRuns(chatId, 'booking');
     if (command === '/cancel') {
       this.sessions.delete(key);
-      return this.say(chatId, 'Скасовано. Що додати?', MENU);
+      return this.say(chatId, 'Скасовано. ' + MENU_PROMPT, MENU);
     }
     const s = this.session(key);
-    if (command || !s) return this.say(chatId, 'Що додати?', MENU);
+    if (command || !s) return this.say(chatId, MENU_PROMPT, MENU);
 
     const step = FLOWS[s.flow].steps[s.step];
     if (!step) return this.say(chatId, 'Натисни «Зберегти» або «Скасувати» вище.');
@@ -302,16 +314,26 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     }
   }
 
-  private async onButton(key: string, chatId: number, data: string) {
+  private async onButton(key: string, chatId: number, data: string, messageId?: number) {
     if (data === 'flow:parcel') return this.start(key, chatId, 'parcel');
     if (data === 'flow:booking') return this.start(key, chatId, 'booking');
+    if (data === 'list:parcel' || data === 'list:booking') {
+      // From the menu: a new message, so the one it hangs under (e.g. "Збережено") stays.
+      return this.listRuns(chatId, data === 'list:parcel' ? 'parcel' : 'booking');
+    }
+    // "Інший рейс" under a list: replaces the list in place.
+    if (data === 'lr:parcel' || data === 'lr:booking') {
+      return this.listRuns(chatId, data === 'lr:parcel' ? 'parcel' : 'booking', messageId);
+    }
+    const list = /^(lp|lb):([0-9a-f-]{36}):(\d{1,4})$/.exec(data);
+    if (list) return this.showList(chatId, list[1] === 'lp' ? 'parcel' : 'booking', list[2], Number(list[3]), messageId);
     const [kind, nonce, arg] = data.split(':');
     const s = this.session(key);
     // A button from an older (finished or cancelled) wizard: never act on the current one.
-    if (!s || nonce !== s.nonce) return this.say(chatId, 'Ця кнопка вже неактуальна. Що додати?', MENU);
+    if (!s || nonce !== s.nonce) return this.say(chatId, 'Ця кнопка вже неактуальна. ' + MENU_PROMPT, MENU);
     if (kind === 'cancel') {
       this.sessions.delete(key);
-      return this.say(chatId, 'Скасовано. Що додати?', MENU);
+      return this.say(chatId, 'Скасовано. ' + MENU_PROMPT, MENU);
     }
     if (kind === 'save') return this.save(key, chatId, s);
 
@@ -437,6 +459,111 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     }
     if (d.comment) lines.push(`Коментар: ${clean(String(d.comment))}`);
     return lines.join('\n');
+  }
+
+  // Sends a new message, or replaces the one whose button was tapped (paging stays in one message).
+  private async show(chatId: number, text: string, reply_markup: unknown, messageId?: number) {
+    if (messageId) {
+      try {
+        return await this.telegram.api('editMessageText', {
+          chat_id: chatId,
+          message_id: messageId,
+          text,
+          reply_markup,
+          disable_web_page_preview: true,
+        });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : '';
+        // "Оновити" with nothing changed: the message is already right.
+        if (message.includes('message is not modified')) return;
+        // Only when Telegram refused the edit (e.g. the message was deleted) send a fresh copy. On a
+        // timeout the edit may well have gone through, and a second copy would only confuse.
+        if (!message.includes('failed: 400')) throw err;
+      }
+    }
+    return this.say(chatId, text, reply_markup);
+  }
+
+  // Step 1 of a list: pick the run. Underway and upcoming runs, plus ones back within the last week.
+  private async listRuns(chatId: number, kind: ListKind, messageId?: number) {
+    const since = new Date();
+    since.setUTCHours(0, 0, 0, 0);
+    since.setUTCDate(since.getUTCDate() - 7);
+    const open = { status: { not: 'CANCELLED' as const } };
+    const runs = await this.prisma.scheduleRun.findMany({
+      where: { returnDate: { gte: since } },
+      orderBy: { parcelsDate: 'asc' },
+      take: 8,
+      include: { _count: { select: { parcelRequests: { where: open }, bookingRequests: { where: open } } } },
+    });
+    const title = kind === 'parcel' ? '📦 Список посилок' : '🚌 Список пасажирів';
+    if (!runs.length) return this.show(chatId, `${title}
+
+Немає актуальних рейсів.`, MENU, messageId);
+    return this.show(
+      chatId,
+      `${title}
+
+Обери рейс (у дужках кількість заявок):`,
+      {
+        inline_keyboard: [
+          ...runs.map((r) => [
+            {
+              text:
+                kind === 'parcel'
+                  ? `${runLabel(r)}, посилки ${day(r.parcelsDate).slice(0, 5)} (${r._count.parcelRequests})`
+                  : `${runLabel(r)}, виїзд ${day(r.passengersDate).slice(0, 5)} (${r._count.bookingRequests})`,
+              callback_data: `${LIST_PREFIX[kind]}:${r.id}:0`,
+            },
+          ]),
+        ],
+      },
+      messageId,
+    );
+  }
+
+  // Step 2: the list itself, one page per message, with ◀ ▶ to page through in place.
+  private async showList(chatId: number, kind: ListKind, runId: string, page: number, messageId?: number) {
+    const run = await this.prisma.scheduleRun.findUnique({ where: { id: runId } });
+    if (!run) return this.show(chatId, 'Рейс не знайдено (могли видалити).', MENU, messageId);
+    const open = { scheduleRunId: runId, status: { not: 'CANCELLED' as const } };
+    const gone = { scheduleRunId: runId, status: 'CANCELLED' as const };
+    const [rows, cancelled] =
+      kind === 'parcel'
+        ? await Promise.all([
+            this.prisma.parcelRequest.findMany({ where: open }),
+            this.prisma.parcelRequest.count({ where: gone }),
+          ])
+        : await Promise.all([
+            this.prisma.bookingRequest.findMany({
+              where: open,
+              include: { user: { select: { firstName: true, lastName: true } } },
+            }),
+            this.prisma.bookingRequest.count({ where: gone }),
+          ]);
+    const pages = buildListPages(kind, run, rows, cancelled);
+    // The list may have shrunk since the button was drawn.
+    const p = Math.min(Math.max(page, 0), pages.length - 1);
+    const cb = (n: number) => `${LIST_PREFIX[kind]}:${run.id}:${n}`;
+    const nav = [];
+    if (p > 0) nav.push({ text: '◀ Назад', callback_data: cb(p - 1) });
+    if (p < pages.length - 1) nav.push({ text: 'Далі ▶', callback_data: cb(p + 1) });
+    const admin = this.telegram.adminButtonFor(kind === 'parcel' ? 'parcel-requests' : 'booking-requests');
+    return this.show(
+      chatId,
+      pages[p],
+      {
+        inline_keyboard: [
+          ...(nav.length ? [nav] : []),
+          [
+            { text: '🔄 Оновити', callback_data: cb(p) },
+            { text: '↩ Інший рейс', callback_data: `lr:${kind}` },
+          ],
+          ...(admin?.inline_keyboard ?? []),
+        ],
+      },
+      messageId,
+    );
   }
 
   private async save(key: string, chatId: number, s: Session) {
