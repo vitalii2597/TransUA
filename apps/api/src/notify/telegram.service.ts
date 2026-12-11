@@ -54,7 +54,9 @@ export function clean(value: string | null | undefined): string {
   if (!value) return '';
   const flat = value.replace(/[\r\n\u0085\u2028\u2029]+/g, ' ');
   const stripped = flat.replace(/[\p{Cc}\p{Cf}]/gu, '').trim();
-  return stripped.length > MAX_FIELD ? `${stripped.slice(0, MAX_FIELD)}…` : stripped;
+  // By code point, so an emoji is never cut in half (invalid UTF-8, Telegram rejects the message).
+  const chars = Array.from(stripped);
+  return chars.length > MAX_FIELD ? `${chars.slice(0, MAX_FIELD).join('')}…` : stripped;
 }
 
 // Run dates are UTC midnight of the calendar day.
