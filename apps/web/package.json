@@ -18,7 +18,7 @@
     "nextjs-toploader": "^3.9.17",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.0.0",
+    "react-hook-form": "^7.93.0",
     "zod": "^3.0.0"
   },
   "devDependencies": {

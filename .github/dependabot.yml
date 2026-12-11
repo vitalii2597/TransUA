@@ -4,7 +4,19 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
-    # Workspaces: ensure it checks root pnpm-lock.yaml
+    open-pull-requests-limit: 5
     allow:
       - dependency-type: "direct"
+    groups:
+      # All minor/patch bumps in one PR, so CI runs once and there's one thing to review.
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    # Major bumps still come as separate PRs (one at a time, see CLAUDE.md Working Rules).
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
