@@ -5,7 +5,7 @@ import { useParams, useRouter, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Bus, Menu, X, Phone, MessageCircle, Send } from 'lucide-react';
-import { isAuthenticated, removeTokens } from '@/lib/auth';
+import { isAuthenticated, removeTokens, currentRole } from '@/lib/auth';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
 import { CONTACT } from '@/lib/contact';
@@ -25,10 +25,12 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const [authed, setAuthed] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     setAuthed(isAuthenticated());
+    setIsAdmin(currentRole() === 'ADMIN');
     setMenuOpen(false);
   }, [pathname]);
 
@@ -43,6 +45,9 @@ export default function Navbar() {
     setAuthed(false);
     router.push(`/${locale}/login`);
   }
+
+  // The admin has its own header (components/admin/AdminHeader).
+  if (pathname?.startsWith(`/${locale}/admin`)) return null;
 
   const linkBase = 'rounded-lg px-3 py-2 text-sm font-medium transition-colors';
   const linkCls = `${linkBase} text-slate-600 hover:bg-slate-100 hover:text-ink`;
@@ -77,6 +82,7 @@ export default function Navbar() {
             {navLink('/parcels/request', t('parcels'))}
             {authed && navLink('/bookings', t('bookings'))}
             {authed && navLink('/dashboard', t('dashboard'))}
+            {isAdmin && navLink('/admin', t('admin'))}
 
             <span className="mx-2 h-5 w-px bg-slate-200" />
 
@@ -171,6 +177,9 @@ export default function Navbar() {
               <>
                 <Link href={`/${locale}/bookings`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('bookings')}</Link>
                 <Link href={`/${locale}/dashboard`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('dashboard')}</Link>
+                {isAdmin && (
+                  <Link href={`/${locale}/admin`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('admin')}</Link>
+                )}
                 <button onClick={logout} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50">{t('logout')}</button>
               </>
             ) : (

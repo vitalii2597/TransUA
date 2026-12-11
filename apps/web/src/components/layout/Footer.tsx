@@ -29,6 +29,8 @@ export default function Footer() {
     type: 'region',
   });
 
+  if (pathname?.startsWith(`/${locale}/admin`)) return null;
+
   const linkCls = 'text-sm text-slate-300 transition-colors hover:text-white';
 
   const col = (title: string, links: { href: string; label: string }[]) => (

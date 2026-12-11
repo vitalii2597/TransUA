@@ -76,9 +76,23 @@ export class AdminController {
     return this.adminService.deleteScheduleRun(id);
   }
 
+  @Get('overview')
+  getOverview() {
+    return this.adminService.getOverview();
+  }
+
   @Get('booking-requests')
-  getBookingRequests(@Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.adminService.getBookingRequests(Number(page) || 1, Number(limit) || 20);
+  getBookingRequests(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('runId') runId?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.adminService.getBookingRequests(Number(page) || 1, Number(limit) || 20, {
+      // Repeated params arrive as arrays; only accept single strings.
+      runId: typeof runId === 'string' ? runId : undefined,
+      status: typeof status === 'string' ? status : undefined,
+    });
   }
 
   @Patch('booking-requests/:id/status')

@@ -14,7 +14,8 @@
     "quickActions": "Hurtighandlinger",
     "barSeat": "Sete",
     "barParcel": "Pakke",
-    "barCall": "Ring"
+    "barCall": "Ring",
+    "admin": "Admin"
   },
   "auth": {
     "login": "Logg inn",
@@ -266,7 +267,32 @@
     "routeSaved": "Lagret",
     "routeSaveFailed": "Kunne ikke lagre",
     "routesLoadFailed": "Kunne ikke laste rutene",
-    "confirmDeleteRoute": "Slette denne ruten?"
+    "confirmDeleteRoute": "Slette denne ruten?",
+    "badge": "admin",
+    "toSite": "Til nettsiden",
+    "tabOverview": "Oversikt",
+    "tabParcels": "Pakker",
+    "tabPassengers": "Passasjerer",
+    "tabSchedule": "Rutetabell",
+    "tabRoutes": "Ruter",
+    "overviewTitle": "Hva skjer nå",
+    "overviewLoadFailed": "Kunne ikke laste oversikten",
+    "newParcelRequests": "Nye pakkeforespørsler som venter på oppringing",
+    "newSeatRequests": "Nye seteforespørsler som venter på oppringing",
+    "upcomingRuns": "Kommende turer",
+    "noUpcomingRuns": "Ingen kommende turer. Legg til en tur i rutetabellen så den vises på nettsiden.",
+    "countNew": "Nye: {n}",
+    "countScheduled": "Registrert: {n}",
+    "countConfirmed": "Bekreftet: {n}",
+    "fromUkraineN": "Fra Ukraina: {n}",
+    "fromNorwayN": "Fra Norge: {n}",
+    "toNorwayN": "Til Norge: {n}",
+    "toUkraineN": "Til Ukraina: {n}",
+    "peopleNote": "antall personer, ikke forespørsler",
+    "otherSections": "Annet",
+    "callCustomer": "Ring",
+    "runSummaryParcels": "Denne turen: nye {new}, registrert {confirmed}, kansellert {cancelled}",
+    "runSummaryPassengers": "Denne turen (personer): nye {new}, bekreftet {confirmed}, kansellert {cancelled}"
   },
   "driver": {
     "title": "Sjåførpanel",
