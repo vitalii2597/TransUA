@@ -23,7 +23,8 @@ Shared by every Claude working on this repo: the cloud sessions and the local Cl
 - **After pulling:** `pnpm install`, then `cd apps/api` and `npx prisma migrate deploy` (new migrations), then `pnpm dev` from the root. `docker-compose.yml` publishes Postgres on host port **5433**, so `DATABASE_URL` must match that port (the `.env.example` still says 5432).
 - **CI** (`.github/workflows/ci.yml`, ~5 min): build job (api + web) then Playwright e2e against a throwaway Postgres. Runners are pinned to `ubuntu-24.04` (Playwright 1.58 can't install browsers on `ubuntu-latest` = 26.04): don't unpin. Never skip or disable a test to get green.
 - **Placeholder contacts** in `apps/web/src/lib/contact.ts` stay until launch; replace them with the real phone/Viber/Telegram only then.
-- **Dependabot:** major bumps broke the API before (reverted in PR #16). Don't bulk-merge Dependabot PRs; take majors one at a time, each with green CI and a local check.
+- **Dependabot:** major bumps broke the API before (reverted in PR #16). Don't bulk-merge Dependabot PRs; take majors one at a time, each with green CI and a local check. Minor/patch npm bumps arrive grouped in one weekly PR, GitHub Actions bumps in one monthly PR (`.github/dependabot.yml`).
+- **CodeQL** (`.github/workflows/codeql-analysis.yml`) scans JS/TS on every push/PR to the trunk and weekly; findings are under Security > Code scanning.
 - **Talking to Vi:** reply in Ukrainian, informal ("ти"), short and direct. No em dashes (—) in any text written for Vi.
 
 ---
