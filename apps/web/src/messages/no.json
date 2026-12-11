@@ -95,6 +95,7 @@
     "parcelFrom": "fra [PRIS] €",
     "popularRoutesEyebrow": "Populære ruter",
     "popularRoutesTitle": "Faste avganger begge veier",
+    "routeHours": "~{hours} t",
     "allRoutes": "Hele rutetabellen",
     "howItWorksEyebrow": "Hvordan det fungerer",
     "howItWorksTitle": "Fra forespørsel til reise — 4 steg",
@@ -248,7 +249,24 @@
     "pickupAddress": "Henteadresse",
     "pickupDate": "Hentedato",
     "confirmDeleteRequest": "Slette denne forespørselen permanent?",
-    "deleteRequest": "Slett forespørsel"
+    "deleteRequest": "Slett forespørsel",
+    "routes": "Ruter på nettsiden",
+    "addRoute": "Legg til rute",
+    "routesHint": "Disse rutene vises på forsiden under «Faste avganger». Skjulte ruter ser ikke kundene.",
+    "routesEmpty": "Ingen ruter ennå. Til da er blokken på forsiden skjult.",
+    "routeOriginCountry": "Land fra",
+    "routeDestinationCountry": "Land til",
+    "routeCityPlaceholderFrom": "f.eks. Kyiv",
+    "routeCityPlaceholderTo": "f.eks. Oslo",
+    "routeHours": "Timer på veien",
+    "routeHoursShort": "~{hours} t",
+    "routeHidden": "Skjult",
+    "routeHide": "Skjul fra nettsiden",
+    "routeShow": "Vis på nettsiden",
+    "routeSaved": "Lagret",
+    "routeSaveFailed": "Kunne ikke lagre",
+    "routesLoadFailed": "Kunne ikke laste rutene",
+    "confirmDeleteRoute": "Slette denne ruten?"
   },
   "driver": {
     "title": "Sjåførpanel",
@@ -260,12 +278,6 @@
     "updateStatus": "Oppdater status",
     "noTrips": "Du har ingen tildelte turer",
     "confirmAdvance": "Endre reisestatus?"
-  },
-  "cookie": {
-    "message": "Vi bruker kun nødvendige informasjonskapsler for autentisering.",
-    "privacyPolicy": "Personvernpolicy",
-    "accept": "Godta",
-    "decline": "Avvis"
   },
   "parcels": {
     "title": "Send pakke",

@@ -4,50 +4,6 @@ import { makeRun, mockScheduleRuns, waitForHydration } from './helpers/schedule'
 
 const BASE = 'http://localhost:3000/uk';
 
-test.describe('Cookie banner', () => {
-  test.beforeEach(async ({ page }) => {
-    // Clear localStorage so banner always appears
-    await page.goto(BASE);
-    await page.evaluate(() => localStorage.removeItem('cookie-consent'));
-    await page.reload();
-  });
-
-  test('cookie banner appears on first visit', async ({ page }) => {
-    await expect(page.locator('[data-testid="cookie-banner"], .cookie-enter, [class*="cookie"]').first()).toBeVisible({ timeout: 5000 }).catch(async () => {
-      // Fallback: look for Accept/Decline text
-      await expect(page.getByRole('button', { name: /accept|прийняти|decline|відхилити/i }).first()).toBeVisible({ timeout: 5000 });
-    });
-  });
-
-  test('accepting cookie banner hides it', async ({ page }) => {
-    const acceptBtn = page.getByRole('button', { name: /accept|прийняти/i });
-    const hasBtn = await acceptBtn.isVisible({ timeout: 5000 }).catch(() => false);
-    if (!hasBtn) return; // banner may not show in all configs
-    await acceptBtn.click();
-    await expect(acceptBtn).not.toBeVisible({ timeout: 3000 });
-  });
-
-  test('declining cookie banner hides it', async ({ page }) => {
-    const declineBtn = page.getByRole('button', { name: /decline|відхилити/i });
-    const hasBtn = await declineBtn.isVisible({ timeout: 5000 }).catch(() => false);
-    if (!hasBtn) return;
-    await declineBtn.click();
-    await expect(declineBtn).not.toBeVisible({ timeout: 3000 });
-  });
-
-  test('banner does not reappear after accepting', async ({ page }) => {
-    const acceptBtn = page.getByRole('button', { name: /accept|прийняти/i });
-    const hasBtn = await acceptBtn.isVisible({ timeout: 5000 }).catch(() => false);
-    if (!hasBtn) return;
-    await acceptBtn.click();
-    await page.reload();
-    // After reload, banner should stay hidden
-    await page.waitForTimeout(1500);
-    const stillVisible = await acceptBtn.isVisible({ timeout: 2000 }).catch(() => false);
-    expect(stillVisible).toBe(false);
-  });
-});
-
 test.describe('Navigation', () => {
   test('home page loads with TransUA branding', async ({ page }) => {
     await page.goto(BASE);

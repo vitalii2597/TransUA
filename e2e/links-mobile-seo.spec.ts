@@ -66,9 +66,6 @@ test.describe('Mobile action bar', () => {
 
   test('bar seat action navigates to the schedule', async ({ page }) => {
     await page.goto(BASE);
-    // The cookie banner sits at the bottom too; dismiss it so it can't cover the bar.
-    await page.evaluate(() => localStorage.setItem('transua_cookie_consent', 'accepted'));
-    await page.reload();
     await page.getByRole('navigation', { name: S.quickActions }).getByRole('link', { name: S.barSeat }).click();
     await page.waitForURL(`${BASE}/trips`);
   });

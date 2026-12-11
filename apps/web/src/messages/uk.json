@@ -95,6 +95,7 @@
     "parcelFrom": "від [ЦІНА] €",
     "popularRoutesEyebrow": "Популярні напрямки",
     "popularRoutesTitle": "Регулярні рейси в обидва боки",
+    "routeHours": "~{hours} год",
     "allRoutes": "Весь розклад",
     "howItWorksEyebrow": "Як це працює",
     "howItWorksTitle": "Від заявки до поїздки — 4 кроки",
@@ -248,7 +249,24 @@
     "pickupAddress": "Адреса забору",
     "pickupDate": "Дата забору",
     "confirmDeleteRequest": "Видалити цю заявку назавжди?",
-    "deleteRequest": "Видалити заявку"
+    "deleteRequest": "Видалити заявку",
+    "routes": "Маршрути на сайті",
+    "addRoute": "Додати маршрут",
+    "routesHint": "Ці маршрути показуються на головній у блоці «Регулярні рейси». Приховані не видно клієнтам.",
+    "routesEmpty": "Маршрутів ще немає. Поки їх немає, блок на головній прихований.",
+    "routeOriginCountry": "Країна звідки",
+    "routeDestinationCountry": "Країна куди",
+    "routeCityPlaceholderFrom": "напр. Київ",
+    "routeCityPlaceholderTo": "напр. Осло",
+    "routeHours": "Годин у дорозі",
+    "routeHoursShort": "~{hours} год",
+    "routeHidden": "Приховано",
+    "routeHide": "Приховати з сайту",
+    "routeShow": "Показати на сайті",
+    "routeSaved": "Збережено",
+    "routeSaveFailed": "Не вдалося зберегти",
+    "routesLoadFailed": "Не вдалося завантажити маршрути",
+    "confirmDeleteRoute": "Видалити цей маршрут?"
   },
   "driver": {
     "title": "Кабінет водія",
@@ -260,12 +278,6 @@
     "updateStatus": "Оновити статус",
     "noTrips": "У вас немає призначених поїздок",
     "confirmAdvance": "Змінити статус поїздки?"
-  },
-  "cookie": {
-    "message": "Ми використовуємо лише необхідні файли cookie для автентифікації.",
-    "privacyPolicy": "Політика конфіденційності",
-    "accept": "Прийняти",
-    "decline": "Відхилити"
   },
   "parcels": {
     "title": "Відправити посилку",

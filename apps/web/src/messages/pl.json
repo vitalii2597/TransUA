@@ -95,6 +95,7 @@
     "parcelFrom": "od [CENA] €",
     "popularRoutesEyebrow": "Popularne trasy",
     "popularRoutesTitle": "Regularne kursy w obie strony",
+    "routeHours": "~{hours} godz.",
     "allRoutes": "Cały rozkład",
     "howItWorksEyebrow": "Jak to działa",
     "howItWorksTitle": "Od zgłoszenia do podróży — 4 kroki",
@@ -248,7 +249,24 @@
     "pickupAddress": "Adres odbioru",
     "pickupDate": "Data odbioru",
     "confirmDeleteRequest": "Usunąć to zgłoszenie na stałe?",
-    "deleteRequest": "Usuń zgłoszenie"
+    "deleteRequest": "Usuń zgłoszenie",
+    "routes": "Trasy na stronie",
+    "addRoute": "Dodaj trasę",
+    "routesHint": "Te trasy są widoczne na stronie głównej w bloku «Regularne kursy». Ukrytych klienci nie widzą.",
+    "routesEmpty": "Brak tras. Do tego czasu blok na stronie głównej jest ukryty.",
+    "routeOriginCountry": "Kraj skąd",
+    "routeDestinationCountry": "Kraj dokąd",
+    "routeCityPlaceholderFrom": "np. Kijów",
+    "routeCityPlaceholderTo": "np. Oslo",
+    "routeHours": "Godzin w drodze",
+    "routeHoursShort": "~{hours} godz.",
+    "routeHidden": "Ukryta",
+    "routeHide": "Ukryj na stronie",
+    "routeShow": "Pokaż na stronie",
+    "routeSaved": "Zapisano",
+    "routeSaveFailed": "Nie udało się zapisać",
+    "routesLoadFailed": "Nie udało się wczytać tras",
+    "confirmDeleteRoute": "Usunąć tę trasę?"
   },
   "driver": {
     "title": "Panel kierowcy",
@@ -260,12 +278,6 @@
     "updateStatus": "Aktualizuj status",
     "noTrips": "Nie masz przypisanych przejazdów",
     "confirmAdvance": "Zmienić status podróży?"
-  },
-  "cookie": {
-    "message": "Używamy tylko niezbędnych plików cookie do uwierzytelniania.",
-    "privacyPolicy": "Polityka prywatności",
-    "accept": "Akceptuj",
-    "decline": "Odrzuć"
   },
   "parcels": {
     "title": "Wyślij paczkę",

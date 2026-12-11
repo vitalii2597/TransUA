@@ -7,6 +7,7 @@ import { CreateScheduleRunDto } from './dto/create-schedule-run.dto';
 import { UpdateScheduleRunDto } from './dto/update-schedule-run.dto';
 import { PatchBookingRequestStatusDto } from './dto/patch-booking-request-status.dto';
 import { PatchParcelRequestDto } from './dto/patch-parcel-request.dto';
+import { CreateAdminRouteDto, UpdateAdminRouteDto } from './dto/route.dto';
 import { TripStatusDto } from '../common/dto/trip-status.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -112,5 +113,26 @@ export class AdminController {
   @Delete('parcel-requests/:id')
   deleteParcelRequest(@Param('id') id: string) {
     return this.adminService.deleteParcelRequest(id);
+  }
+
+  // Routes listed on the public home page ("Регулярні рейси"). Staff edit them here.
+  @Get('routes')
+  getRoutes() {
+    return this.adminService.getRoutes();
+  }
+
+  @Post('routes')
+  createRoute(@Body() dto: CreateAdminRouteDto) {
+    return this.adminService.createRoute(dto);
+  }
+
+  @Patch('routes/:id')
+  updateRoute(@Param('id') id: string, @Body() dto: UpdateAdminRouteDto) {
+    return this.adminService.updateRoute(id, dto);
+  }
+
+  @Delete('routes/:id')
+  deleteRoute(@Param('id') id: string) {
+    return this.adminService.deleteRoute(id);
   }
 }

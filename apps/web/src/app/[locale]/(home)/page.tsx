@@ -24,14 +24,17 @@ import {
   parseLocalDate,
   phaseStatus,
   isParcelOpen,
-  isRunDone,
+  pickNextRun,
 } from '@/lib/scheduleRun';
 
-const ROUTES = [
-  { from: 'Kyiv', to: 'Oslo', dur: '~30h' },
-  { from: 'Lviv', to: 'Stockholm', dur: '~24h' },
-  { from: 'Odesa', to: 'Bergen', dur: '~34h' },
-];
+// Routes staff publish at /admin/routes (GET /routes returns only the active ones).
+interface RouteRow {
+  id: string;
+  originCity: string;
+  destinationCity: string;
+  durationHours: number;
+}
+const MAX_ROUTES = 8;
 
 // Copy that still holds a "[…]" stand-in (prices, trust figures) is not shown to visitors.
 const isPlaceholder = (s: string) => s.includes('[');
@@ -59,16 +62,21 @@ export default function HomePage() {
   const TRUST = [t('trustYears'), t('trustTrips'), t('trustReviews')].filter((s) => !isPlaceholder(s));
 
   const [runs, setRuns] = useState<Run[] | null>(null);
+  const [routes, setRoutes] = useState<RouteRow[]>([]);
 
   useEffect(() => {
     api
       .get('/schedule-runs')
       .then((res) => setRuns((res.data.data as ScheduleRunRow[]).map(toRun)))
       .catch(() => setRuns([]));
+    api
+      .get('/routes')
+      .then((res) => setRoutes((res.data.data as RouteRow[]).slice(0, MAX_ROUTES)))
+      .catch(() => setRoutes([]));
   }, []);
 
   const today = startOfDay(new Date());
-  const nextRun = (runs ?? []).find((r) => !isRunDone(r, today)) ?? null;
+  const nextRun = pickNextRun(runs ?? [], today);
   const nextRunMonthLabel = nextRun
     ? parseLocalDate(`${nextRun.month}-01`).toLocaleDateString(intlLocale, { month: 'long', year: 'numeric' })
     : '';
@@ -304,7 +312,8 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* ── ROUTES — a departure-board list, not a card grid ── */}
+      {/* ── ROUTES — a departure-board list, not a card grid; hidden until staff add routes ── */}
+      {routes.length > 0 && (
       <section>
         <Container className="py-16 sm:py-20">
           <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-14">
@@ -320,13 +329,18 @@ export default function HomePage() {
               </Link>
             </div>
             <ul className="divide-y divide-slate-200 border-y border-slate-200">
-              {ROUTES.map((r) => (
-                <li key={`${r.from}-${r.to}`}>
+              {routes.map((r) => (
+                <li key={r.id}>
                   <Link
                     href={`/${locale}/trips`}
                     className="group flex items-center gap-5 py-5"
                   >
-                    <RouteLine from={r.from} to={r.to} middle={r.dur} className="flex-1 sm:text-lg" />
+                    <RouteLine
+                      from={r.originCity}
+                      to={r.destinationCity}
+                      middle={t('routeHours', { hours: r.durationHours })}
+                      className="min-w-0 flex-1 sm:text-lg"
+                    />
                     <span className="hidden w-36 text-sm text-slate-500 md:block">Mercedes Sprinter</span>
                     <ArrowRight
                       className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
@@ -339,6 +353,7 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
+      )}
 
       {/* ── TRUST — rendered only once real figures replace the placeholders ── */}
       {TRUST.length > 0 && (

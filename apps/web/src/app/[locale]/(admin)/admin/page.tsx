@@ -72,6 +72,7 @@ export default function AdminPage() {
           { label: t('scheduleRuns'), path: 'schedule-runs' },
           { label: t('bookingRequests'), path: 'booking-requests' },
           { label: t('parcelRequests'), path: 'parcel-requests' },
+          { label: t('routes'), path: 'routes' },
         ].map((item) => (
           <Button key={item.path} href={`/${locale}/admin/${item.path}`} size="lg">
             {item.label}

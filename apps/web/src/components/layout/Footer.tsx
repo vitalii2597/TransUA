@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { isAuthenticated } from '@/lib/auth';
 import { useTranslations } from 'next-intl';
 import { Bus, Phone, MessageCircle, Send } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
@@ -15,7 +17,13 @@ export default function Footer() {
   const tf = useTranslations('footer');
   const params = useParams<{ locale: string }>();
   const locale = params?.locale || 'uk';
+  const pathname = usePathname();
   const year = new Date().getFullYear();
+  // Same check as the Navbar, re-run on navigation so the account links follow login/logout.
+  const [authed, setAuthed] = useState(false);
+  useEffect(() => {
+    setAuthed(isAuthenticated());
+  }, [pathname]);
   // Country names come from the runtime's Intl locale data (server and browser) — no translation keys to maintain.
   const regionNames = new Intl.DisplayNames([{ uk: 'uk', no: 'nb', sv: 'sv', pl: 'pl' }[locale] ?? 'en'], {
     type: 'region',
@@ -63,10 +71,18 @@ export default function Footer() {
             { href: `/${locale}/trips`, label: t('trips') },
             { href: `/${locale}/parcels/request`, label: t('parcels') },
           ])}
-          {col(tf('account'), [
-            { href: `/${locale}/login`, label: t('login') },
-            { href: `/${locale}/register`, label: t('register') },
-          ])}
+          {col(
+            tf('account'),
+            authed
+              ? [
+                  { href: `/${locale}/dashboard`, label: t('dashboard') },
+                  { href: `/${locale}/bookings`, label: t('bookings') },
+                ]
+              : [
+                  { href: `/${locale}/login`, label: t('login') },
+                  { href: `/${locale}/register`, label: t('register') },
+                ],
+          )}
 
           {/* contact channels — the primary conversion path for this audience */}
           <div>

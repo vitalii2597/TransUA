@@ -243,9 +243,12 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 ### Routes `/api/routes`
 | Method | Endpoint | Auth | Status |
 |---|---|---|---|
-| GET | `/routes` | public | ✅ built |
+| GET | `/routes` | public | ✅ built (active only; feeds the home page "Regular routes" list) |
 | POST | `/routes` | admin | ✅ built |
-| PATCH | `/routes/:id` | admin | 🔲 Phase 4 |
+| GET | `/admin/routes` | admin | ✅ built (all routes incl. hidden; feeds `/admin/routes`) |
+| POST | `/admin/routes` | admin | ✅ built (country ∈ UA/PL/SE/NO, city ≤60 chars cleaned to one line, `durationHours` 1–200, `active?`) |
+| PATCH | `/admin/routes/:id` | admin | ✅ built (any of the above fields, incl. `active` to hide/show) |
+| DELETE | `/admin/routes/:id` | admin | ✅ built (legacy trips keep existing: FK is SET NULL) |
 
 ### Trips `/api/trips`
 | Method | Endpoint | Auth | Status |
@@ -326,7 +329,7 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 ## Frontend Pages
 
 ### Built ✅
-- `/[locale]` (`app/[locale]/(home)/page.tsx`) — night hero (aurora, fjord range, van on a road strip) with a ticket-shaped next-run card from `GET /schedule-runs` (its buttons deep-link to `/book/[runId]` and `/parcels/request?run=[runId]`), then why-us points, numbered 4 steps, routes list, night CTA
+- `/[locale]` (`app/[locale]/(home)/page.tsx`) — night hero (aurora, fjord range, van on a road strip) with a ticket-shaped next-run card from `GET /schedule-runs` (the earliest run with a parcels or passengers departure today or later, else one still underway: `pickNextRun` in `lib/scheduleRun.ts`; its buttons deep-link to `/book/[runId]` and `/parcels/request?run=[runId]`), then why-us points, numbered 4 steps, routes list from `GET /routes` (managed at `/admin/routes`, section hidden while empty), night CTA
 - `/[locale]/login` — login form
 - `/[locale]/register` — register form
 - `/[locale]/forgot-password` — request reset link (linked from login); `/[locale]/reset-password?token=` — set new password
@@ -349,6 +352,7 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 - SEO: `lib/seo.ts` `pageMetadata()` gives localized title/description (`meta.*` messages), canonical and hreflang per locale; used by the `(home)`, `trips` and `parcels/request` layouts only (the `[locale]` layout sets site-wide title/description, never a canonical, so no page inherits another's). `trips/[id]` and `book/[runId]` are noindex. Nav/footer "Parcels" links go to the public `/parcels/request` form
 - `/[locale]/parcels/request` — public parcel pickup request form (`?run=` preselects a run); linked from `/trips` runs and `/parcels`
 - `/[locale]/(admin)/admin/parcel-requests` — parcel pickup requests: run/status filters, inline status + pickup date, delete
+- `/[locale]/(admin)/admin/routes` — routes on the home page: add, edit, hide/show, delete
 - `/[locale]/privacy` — privacy policy (GDPR)
 - `/[locale]/terms` — terms of service
 
@@ -418,7 +422,7 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 - SEO: `sitemap.ts` (all locale × static paths), `robots.ts`, JSON-LD (TravelAgency) in layout
 - Privacy policy page `/[locale]/privacy`
 - Terms of service page `/[locale]/terms`
-- Cookie consent banner (localStorage, links to privacy policy)
+- Cookie consent banner: removed 2026-12-11 (the site sets only strictly necessary auth cookies, described in the privacy policy; add a consent banner back if analytics or other non-essential cookies are ever added)
 
 **Still deferred:**
 - Stripe payments

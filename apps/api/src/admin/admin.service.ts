@@ -6,6 +6,7 @@ import { PatchRoleDto } from './dto/patch-role.dto';
 import { CreateScheduleRunDto } from './dto/create-schedule-run.dto';
 import { UpdateScheduleRunDto } from './dto/update-schedule-run.dto';
 import { PatchParcelRequestDto } from './dto/patch-parcel-request.dto';
+import { CreateAdminRouteDto, UpdateAdminRouteDto } from './dto/route.dto';
 
 const DAY_MS = 86400000;
 function addDays(date: Date, days: number): Date {
@@ -306,6 +307,34 @@ export class AdminService {
     const existing = await this.prisma.parcelRequest.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException({ code: 'PARCEL_REQUEST_NOT_FOUND', message: 'Parcel request not found' });
     await this.prisma.parcelRequest.delete({ where: { id } });
+    return { data: { id }, error: null };
+  }
+
+  // ── Routes (the public home page list) ──
+  async getRoutes() {
+    const routes = await this.prisma.route.findMany({
+      orderBy: [{ active: 'desc' }, { originCity: 'asc' }, { destinationCity: 'asc' }],
+    });
+    return { data: routes, error: null };
+  }
+
+  async createRoute(dto: CreateAdminRouteDto) {
+    const route = await this.prisma.route.create({ data: dto });
+    return { data: route, error: null };
+  }
+
+  async updateRoute(id: string, dto: UpdateAdminRouteDto) {
+    const existing = await this.prisma.route.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException({ code: 'ROUTE_NOT_FOUND', message: 'Route not found' });
+    const route = await this.prisma.route.update({ where: { id }, data: dto });
+    return { data: route, error: null };
+  }
+
+  // Legacy trips that point at the route keep existing: their FK is ON DELETE SET NULL.
+  async deleteRoute(id: string) {
+    const existing = await this.prisma.route.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException({ code: 'ROUTE_NOT_FOUND', message: 'Route not found' });
+    await this.prisma.route.delete({ where: { id } });
     return { data: { id }, error: null };
   }
 }
