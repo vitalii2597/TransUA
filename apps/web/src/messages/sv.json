@@ -14,7 +14,8 @@
     "quickActions": "Snabbval",
     "barSeat": "Plats",
     "barParcel": "Paket",
-    "barCall": "Ring"
+    "barCall": "Ring",
+    "admin": "Admin"
   },
   "auth": {
     "login": "Logga in",
@@ -266,7 +267,32 @@
     "routeSaved": "Sparat",
     "routeSaveFailed": "Kunde inte spara",
     "routesLoadFailed": "Kunde inte ladda rutterna",
-    "confirmDeleteRoute": "Ta bort den här rutten?"
+    "confirmDeleteRoute": "Ta bort den här rutten?",
+    "badge": "admin",
+    "toSite": "Till webbplatsen",
+    "tabOverview": "Översikt",
+    "tabParcels": "Paket",
+    "tabPassengers": "Passagerare",
+    "tabSchedule": "Turlista",
+    "tabRoutes": "Rutter",
+    "overviewTitle": "Vad som händer nu",
+    "overviewLoadFailed": "Kunde inte ladda översikten",
+    "newParcelRequests": "Nya paketförfrågningar som väntar på samtal",
+    "newSeatRequests": "Nya platsförfrågningar som väntar på samtal",
+    "upcomingRuns": "Kommande turer",
+    "noUpcomingRuns": "Inga kommande turer. Lägg till en tur i turlistan så syns den på webbplatsen.",
+    "countNew": "Nya: {n}",
+    "countScheduled": "Inbokade: {n}",
+    "countConfirmed": "Bekräftade: {n}",
+    "fromUkraineN": "Från Ukraina: {n}",
+    "fromNorwayN": "Från Norge: {n}",
+    "toNorwayN": "Till Norge: {n}",
+    "toUkraineN": "Till Ukraina: {n}",
+    "peopleNote": "antal personer, inte förfrågningar",
+    "otherSections": "Övrigt",
+    "callCustomer": "Ring",
+    "runSummaryParcels": "Denna tur: nya {new}, inbokade {confirmed}, avbokade {cancelled}",
+    "runSummaryPassengers": "Denna tur (personer): nya {new}, bekräftade {confirmed}, avbokade {cancelled}"
   },
   "driver": {
     "title": "Förarens panel",

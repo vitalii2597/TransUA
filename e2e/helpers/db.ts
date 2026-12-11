@@ -242,3 +242,56 @@ export async function countResetTokens(email: string): Promise<number> {
     await prisma.$disconnect();
   }
 }
+
+export interface E2eBookingRequestRow {
+  direction: 'TO_NORWAY' | 'TO_UKRAINE';
+  passengers: number;
+  status: 'NEW' | 'CONFIRMED' | 'CANCELLED';
+  contactName: string;
+  phone: string;
+}
+
+/**
+ * Inserts booking requests on a run straight in the DB, with any status — lets a spec set up
+ * exact counts (incl. CONFIRMED/CANCELLED) on runs whose legs have already left. Returns the ids
+ * in input order. Cleaned up by `deleteScheduleRuns`.
+ */
+export async function createBookingRequests(scheduleRunId: string, rows: E2eBookingRequestRow[]): Promise<string[]> {
+  const prisma = new PrismaClient();
+  try {
+    const ids: string[] = [];
+    for (const r of rows) {
+      const created = await prisma.bookingRequest.create({
+        data: { scheduleRunId, fromCity: 'Київ', toCity: 'Осло', ...r },
+      });
+      ids.push(created.id);
+    }
+    return ids;
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+export interface E2eParcelRequestRow {
+  direction: 'TO_NORWAY' | 'TO_UKRAINE';
+  status: 'NEW' | 'CONFIRMED' | 'CANCELLED';
+  senderName: string;
+  phone: string;
+}
+
+/** Inserts parcel requests on a run straight in the DB with any status. Cleaned up by `deleteScheduleRuns`. */
+export async function createParcelRequestRows(scheduleRunId: string, rows: E2eParcelRequestRow[]): Promise<string[]> {
+  const prisma = new PrismaClient();
+  try {
+    const ids: string[] = [];
+    for (const r of rows) {
+      const created = await prisma.parcelRequest.create({
+        data: { scheduleRunId, pickupAddress: 'Fillergata 1', ...r },
+      });
+      ids.push(created.id);
+    }
+    return ids;
+  } finally {
+    await prisma.$disconnect();
+  }
+}

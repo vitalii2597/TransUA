@@ -301,13 +301,14 @@ test.describe.serial('Parcel pickup requests', () => {
     // Filter to our run so the row is on page 1 regardless of other data.
     await page
       .getByRole('combobox', { name: S.run })
-      .selectOption({ label: `${openRun.month} #${openRun.number}` });
+      .selectOption(openRun.id);
 
     const row = page.getByRole('row').filter({ hasText: name });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(phone);
     await expect(row).toContainText('admin flow');
-    await expect(row).toContainText(`${openRun.month} #${openRun.number}`);
+    // Runs are labelled "Рейс №N · month" in the admin.
+    await expect(row).toContainText(`№${openRun.number} ·`);
 
     // Status
     const select = row.getByRole('combobox', { name: S.status });
@@ -327,7 +328,7 @@ test.describe.serial('Parcel pickup requests', () => {
 
     // Persisted across reload; status filter narrows to it.
     await page.reload();
-    await page.getByRole('combobox', { name: S.run }).first().selectOption({ label: `${openRun.month} #${openRun.number}` });
+    await page.getByRole('combobox', { name: S.run }).first().selectOption(openRun.id);
     await page
       .getByRole('combobox', { name: S.status })
       .first()

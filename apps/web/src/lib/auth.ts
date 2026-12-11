@@ -24,3 +24,17 @@ export function removeTokens() {
 export function isAuthenticated(): boolean {
   return !!Cookies.get('accessToken');
 }
+
+// Role from the access token, for showing staff-only links. Display only: the API and the
+// admin layout check the role for real, so a forged cookie gains nothing.
+export function currentRole(): string | null {
+  const token = Cookies.get('accessToken');
+  if (!token) return null;
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const role = JSON.parse(atob(payload)).role;
+    return typeof role === 'string' ? role : null;
+  } catch {
+    return null;
+  }
+}

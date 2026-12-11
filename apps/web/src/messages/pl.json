@@ -14,7 +14,8 @@
     "quickActions": "Szybkie akcje",
     "barSeat": "Miejsce",
     "barParcel": "Paczka",
-    "barCall": "Zadzwoń"
+    "barCall": "Zadzwoń",
+    "admin": "Admin"
   },
   "auth": {
     "login": "Zaloguj się",
@@ -266,7 +267,32 @@
     "routeSaved": "Zapisano",
     "routeSaveFailed": "Nie udało się zapisać",
     "routesLoadFailed": "Nie udało się wczytać tras",
-    "confirmDeleteRoute": "Usunąć tę trasę?"
+    "confirmDeleteRoute": "Usunąć tę trasę?",
+    "badge": "admin",
+    "toSite": "Na stronę",
+    "tabOverview": "Przegląd",
+    "tabParcels": "Paczki",
+    "tabPassengers": "Pasażerowie",
+    "tabSchedule": "Harmonogram",
+    "tabRoutes": "Trasy",
+    "overviewTitle": "Co teraz",
+    "overviewLoadFailed": "Nie udało się wczytać przeglądu",
+    "newParcelRequests": "Nowe zgłoszenia paczek czekające na telefon",
+    "newSeatRequests": "Nowe zgłoszenia miejsc czekające na telefon",
+    "upcomingRuns": "Najbliższe kursy",
+    "noUpcomingRuns": "Brak przyszłych kursów. Dodaj kurs do harmonogramu, aby pojawił się na stronie.",
+    "countNew": "Nowe: {n}",
+    "countScheduled": "Zapisane: {n}",
+    "countConfirmed": "Potwierdzone: {n}",
+    "fromUkraineN": "Z Ukrainy: {n}",
+    "fromNorwayN": "Z Norwegii: {n}",
+    "toNorwayN": "Do Norwegii: {n}",
+    "toUkraineN": "Do Ukrainy: {n}",
+    "peopleNote": "liczymy osoby, nie zgłoszenia",
+    "otherSections": "Inne",
+    "callCustomer": "Zadzwoń",
+    "runSummaryParcels": "Ten kurs: nowe {new}, zapisane {confirmed}, anulowane {cancelled}",
+    "runSummaryPassengers": "Ten kurs (osoby): nowe {new}, potwierdzone {confirmed}, anulowane {cancelled}"
   },
   "driver": {
     "title": "Panel kierowcy",

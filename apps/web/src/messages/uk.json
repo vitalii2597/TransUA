@@ -14,7 +14,8 @@
     "quickActions": "Швидкі дії",
     "barSeat": "Місце",
     "barParcel": "Посилка",
-    "barCall": "Дзвінок"
+    "barCall": "Дзвінок",
+    "admin": "Адмінка"
   },
   "auth": {
     "login": "Увійти",
@@ -266,7 +267,32 @@
     "routeSaved": "Збережено",
     "routeSaveFailed": "Не вдалося зберегти",
     "routesLoadFailed": "Не вдалося завантажити маршрути",
-    "confirmDeleteRoute": "Видалити цей маршрут?"
+    "confirmDeleteRoute": "Видалити цей маршрут?",
+    "badge": "адмін",
+    "toSite": "На сайт",
+    "tabOverview": "Огляд",
+    "tabParcels": "Посилки",
+    "tabPassengers": "Пасажири",
+    "tabSchedule": "Графік рейсів",
+    "tabRoutes": "Маршрути",
+    "overviewTitle": "Що зараз",
+    "overviewLoadFailed": "Не вдалося завантажити огляд",
+    "newParcelRequests": "Нові заявки на посилки, чекають дзвінка",
+    "newSeatRequests": "Нові заявки на місця, чекають дзвінка",
+    "upcomingRuns": "Найближчі рейси",
+    "noUpcomingRuns": "Майбутніх рейсів немає. Додай рейс у графік, щоб він з'явився на сайті.",
+    "countNew": "Нові: {n}",
+    "countScheduled": "Записано: {n}",
+    "countConfirmed": "Підтверджено: {n}",
+    "fromUkraineN": "З України: {n}",
+    "fromNorwayN": "З Норвегії: {n}",
+    "toNorwayN": "В Норвегію: {n}",
+    "toUkraineN": "В Україну: {n}",
+    "peopleNote": "рахуємо людей, не заявки",
+    "otherSections": "Інше",
+    "callCustomer": "Подзвонити",
+    "runSummaryParcels": "По цьому рейсу: нові {new}, записано {confirmed}, скасовано {cancelled}",
+    "runSummaryPassengers": "По цьому рейсу (людей): нові {new}, підтверджено {confirmed}, скасовано {cancelled}"
   },
   "driver": {
     "title": "Кабінет водія",

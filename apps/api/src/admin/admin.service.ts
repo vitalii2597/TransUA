@@ -223,11 +223,15 @@ export class AdminService {
     return { data: { id: runId }, error: null };
   }
 
-  async getBookingRequests(page = 1, limit = 20) {
+  async getBookingRequests(page = 1, limit = 20, filter: { runId?: string; status?: string } = {}) {
     ({ page, limit } = clampPaging(page, limit));
     const skip = (page - 1) * limit;
+    const where: Prisma.BookingRequestWhereInput = {};
+    if (filter.runId) where.scheduleRunId = filter.runId;
+    if (filter.status === 'NEW' || filter.status === 'CONFIRMED' || filter.status === 'CANCELLED') where.status = filter.status;
     const [requests, total] = await Promise.all([
       this.prisma.bookingRequest.findMany({
+        where,
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
@@ -236,7 +240,7 @@ export class AdminService {
           user: { select: { firstName: true, lastName: true, email: true } },
         },
       }),
-      this.prisma.bookingRequest.count(),
+      this.prisma.bookingRequest.count({ where }),
     ]);
     return { data: requests, meta: { page, limit, total }, error: null };
   }
@@ -336,5 +340,60 @@ export class AdminService {
     if (!existing) throw new NotFoundException({ code: 'ROUTE_NOT_FOUND', message: 'Route not found' });
     await this.prisma.route.delete({ where: { id } });
     return { data: { id }, error: null };
+  }
+
+  // ── Overview: what staff need to act on now ──
+  // Runs that haven't finished yet (return date today or later, at most 4) with request counts per
+  // status and direction, plus how many NEW requests wait across all runs.
+  async getOverview() {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const runs = await this.prisma.scheduleRun.findMany({
+      where: { returnDate: { gte: today } },
+      orderBy: { parcelsDate: 'asc' },
+      take: 4,
+    });
+    const runIds = runs.map((r) => r.id);
+    const [parcelGroups, bookingGroups, newParcels, newBookings] = await Promise.all([
+      this.prisma.parcelRequest.groupBy({
+        by: ['scheduleRunId', 'status', 'direction'],
+        where: { scheduleRunId: { in: runIds } },
+        _count: { _all: true },
+      }),
+      this.prisma.bookingRequest.groupBy({
+        by: ['scheduleRunId', 'status', 'direction'],
+        where: { scheduleRunId: { in: runIds } },
+        _count: { _all: true },
+        _sum: { passengers: true },
+      }),
+      this.prisma.parcelRequest.count({ where: { status: 'NEW' } }),
+      this.prisma.bookingRequest.count({ where: { status: 'NEW' } }),
+    ]);
+
+    type Counts = { NEW: number; CONFIRMED: number; CANCELLED: number; TO_NORWAY: number; TO_UKRAINE: number };
+    const empty = (): Counts => ({ NEW: 0, CONFIRMED: 0, CANCELLED: 0, TO_NORWAY: 0, TO_UKRAINE: 0 });
+    const data = runs.map((run) => {
+      const parcels = empty();
+      // Passenger counts are people (sum of `passengers`), not requests; direction counts skip cancelled.
+      const passengers = empty();
+      const bookingRequests = empty();
+      for (const g of parcelGroups) {
+        if (g.scheduleRunId !== run.id) continue;
+        parcels[g.status] += g._count._all;
+        if (g.status !== 'CANCELLED') parcels[g.direction] += g._count._all;
+      }
+      for (const g of bookingGroups) {
+        if (g.scheduleRunId !== run.id) continue;
+        const people = g._sum.passengers ?? 0;
+        passengers[g.status] += people;
+        bookingRequests[g.status] += g._count._all;
+        if (g.status !== 'CANCELLED') {
+          passengers[g.direction] += people;
+          bookingRequests[g.direction] += g._count._all;
+        }
+      }
+      return { run, parcels, passengers, bookingRequests };
+    });
+    return { data: { runs: data, newParcels, newBookings }, error: null };
   }
 }

@@ -271,7 +271,8 @@ model Notification { id, userId, channel, subject, body, sent, sentAt }
 | Method | Endpoint | Auth | Status |
 |---|---|---|---|
 | POST | `/booking-requests` | public | ✅ built (`scheduleRunId`, `direction`, `passengers`, `contactName`, `fromCity`, `toCity`, `phone`, `comment?`, honeypot `website?`; `RUN_DEPARTED` if that leg has left; returns only `{ id }`; anti-spam as in Architecture Decisions) |
-| GET | `/admin/booking-requests` | admin | ✅ built (paginated, newest first, includes run + user; `limit` clamped to 1–100) |
+| GET | `/admin/booking-requests` | admin | ✅ built (paginated, newest first, includes run + user; `runId`/`status` filters; `limit` clamped to 1–100) |
+| GET | `/admin/overview` | admin | ✅ built (runs not yet finished, max 4, with parcel / passenger counts per status and direction (passengers = people, not requests), plus NEW totals across all runs; feeds the admin home) |
 | PATCH | `/admin/booking-requests/:id/status` | admin | ✅ built (`NEW`/`CONFIRMED`/`CANCELLED`) |
 | DELETE | `/admin/booking-requests/:id` | admin | ✅ built (GDPR/spam: public requests are not tied to an account, so `DELETE /users/me` doesn't reach them) |
 
@@ -341,12 +342,13 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 
 - `/[locale]/(driver)/driver` — driver's trip list + status management
 - `/[locale]/(driver)/driver/trips/[id]` — passengers list
-- `/[locale]/(admin)/admin` — stats dashboard (users/trips/bookings/parcels/revenue)
+- `/[locale]/(admin)/admin` — "what needs doing now" overview from `GET /admin/overview`: NEW parcel / seat requests waiting for a call, then each upcoming run with its counts, linking to the request lists pre-filtered (`?run=` / `?status=`). Legacy sections (users, trips, parcels) are linked small at the bottom
+- Admin shell: `(admin)/layout.tsx` renders its own `components/admin/AdminHeader` (tabs Огляд / Посилки / Пасажири / Графік рейсів / Маршрути, "На сайт", logout) and shows pages only once `/users/me` confirms ADMIN; the public Navbar, Footer and MobileActionBar hide on `/admin`. Admins get an "Адмінка" link in the public navbar (role read from the access token, display only)
 - `/[locale]/(admin)/admin/users` — user list (server-paginated, debounced search, total count) + role management
 - `/[locale]/(admin)/admin/trips` — trip list + create + status management
 - `/[locale]/(admin)/admin/parcels` — parcel overview + inline status select (any status, incl. backwards, as an admin override)
 - `/[locale]/(admin)/admin/schedule-runs` — manage the published `/trips` schedule: list + create (month/number/parcelsDate only, other 4 dates auto-derived) + inline edit + delete
-- `/[locale]/(admin)/admin/booking-requests` — passenger requests from `/book/[runId]`: server-paginated table with inline status select + delete
+- `/[locale]/(admin)/admin/booking-requests` — passenger requests from `/book/[runId]`: run/status filters (also from `?run=`/`?status=`), run summary, server-paginated table with inline status select + delete; cards with a call button on phones (`useIsMobile`). Same layout on `parcel-requests`. Runs are labelled "Рейс №N · month" (`useRunLabel`, `components/admin/adminUi.ts`)
 - `/[locale]/book/[runId]` — public booking request form for a schedule run (direction, passengers, name, cities, phone, comment); linked from each run on `/trips` and the home page's next-run card
 - Mobile: `components/layout/MobileActionBar` pins Seat / Parcel / Call to the bottom of the screen on home, `/trips`, `/parcels` (hidden on forms, auth, cabinet, admin)
 - SEO: `lib/seo.ts` `pageMetadata()` gives localized title/description (`meta.*` messages), canonical and hreflang per locale; used by the `(home)`, `trips` and `parcels/request` layouts only (the `[locale]` layout sets site-wide title/description, never a canonical, so no page inherits another's). `trips/[id]` and `book/[runId]` are noindex. Nav/footer "Parcels" links go to the public `/parcels/request` form
@@ -412,7 +414,7 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 - Driver dashboard + trip management (`/driver/trips`)
 - Driver trip detail: passengers list
 - GPS tracking (Socket.io gateway + Redis) was built here and **removed 2026-12-10** (not needed yet, and it had no auth). Rebuild with JWT auth on the handshake if it comes back
-- Admin panel: stats dashboard, user management (role changes), trip management (create + status), parcel overview
+- Admin panel: user management (role changes), trip management (create + status), parcel overview (the original stats dashboard home was replaced by the requests overview on 2026-12-11)
 - Vehicle management API (CRUD, driver/admin roles)
 - `DELETE /users/me` — GDPR account deletion
 - `helmet()` security headers on all API routes; the web app sets its own (CSP, `frame-ancestors 'none'`, nosniff, HSTS, etc.) in `apps/web/next.config.mjs`, where the Next image optimizer is also off (`images.unoptimized`, no page uses `next/image`)
