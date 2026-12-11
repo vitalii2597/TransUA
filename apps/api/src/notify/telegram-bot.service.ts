@@ -394,6 +394,9 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
   }
 
   private async onButton(key: string, chatId: number, data: string, messageId?: number) {
+    // Leaving the day picker any other way ends the typed date too: a later plain line (e.g. a wizard
+    // answer like "12.12") must never land on that parcel.
+    if (!data.startsWith('rd:')) this.dateInputs.delete(key);
     if (data === 'flow:parcel') return this.start(key, chatId, 'parcel');
     if (data === 'flow:booking') return this.start(key, chatId, 'booking');
     if (data === 'list:parcel' || data === 'list:booking') {
