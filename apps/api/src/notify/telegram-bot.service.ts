@@ -69,6 +69,10 @@ const MENU = {
   ],
 };
 const MENU_PROMPT = 'Що робимо?';
+// In the team group: lists only (adding a request needs a private chat, see handleUpdate).
+const GROUP_MENU = { inline_keyboard: [MENU.inline_keyboard[2]] };
+// Session-free list/card buttons, the only ones acted on in the group.
+const GROUP_BUTTON = /^(list:(parcel|booking)$|lr:|lp:|lb:|ro:|rs:)/;
 // List buttons carry no session: "lp"/"lb" + run id + page. Max 64 bytes: 3 + 36 + 1 + digits.
 const LIST_PREFIX: Record<ListKind, string> = { parcel: 'lp', booking: 'lb' };
 // Request card buttons, also session-free: "ro:p:<id>:<page>" opens one request, "rs:p:<id>:<N|C|X>:<page>"
@@ -143,6 +147,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
         ? this.config.get<string>('RAILWAY_PUBLIC_DOMAIN')
         : undefined;
     const base = (explicit || (railway ? `https://${railway}` : '')).replace(/\/+$/, '');
+    const alertsChat = String(this.config.get<string>('TELEGRAM_CHAT_ID') ?? '');
     const commands = () =>
       this.telegram.api('setMyCommands', {
         commands: [
@@ -154,7 +159,19 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
         ],
         // The wizard only works in private chats, so don't advertise it in the team group.
         scope: { type: 'all_private_chats' },
-      });
+      }).then(() =>
+        // The team group (negative id) gets the lists only. Skipped when the alerts chat is a private
+        // chat: a chat scope outranks all_private_chats and would hide the add commands there.
+        this.isGroup(alertsChat) && this.config.get<string>('TELEGRAM_STAFF_IDS')?.trim()
+          ? this.telegram.api('setMyCommands', {
+              commands: [
+                { command: 'posylky', description: 'Список посилок по рейсу' },
+                { command: 'pasazhyry', description: 'Список пасажирів по рейсу' },
+              ],
+              scope: { type: 'chat', chat_id: alertsChat },
+            })
+          : undefined,
+      );
 
     // No public https address (e.g. running on your own computer): Telegram can't call us, so we
     // ask it for new messages ourselves (long polling). Same handling, same staff checks.
@@ -176,8 +193,9 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     const url = `${base}/api/telegram/webhook`;
     this.telegram
       .api('setWebhook', { url, secret_token: secret, allowed_updates: ['message', 'callback_query'] })
-      .then(commands)
       .then(() => this.logger.log(`Telegram webhook set to ${url}`))
+      // Cosmetic, like in polling mode: its failure must not read as a webhook failure.
+      .then(() => commands().catch((err: unknown) => this.logger.warn(err instanceof Error ? err.message : 'setMyCommands failed')))
       .catch((err: unknown) => this.logger.error(err instanceof Error ? err.message : 'Telegram setWebhook failed'));
   }
 
@@ -239,24 +257,42 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     // Anyone can find the bot and write to it: everyone who isn't staff is ignored silently.
     if (chatId === undefined || !from || from.is_bot || !this.isAllowed(chatId, msg?.chat?.type, from.id)) return;
 
+    const key = `${chatId}:${from.id}`;
     // Bots in groups only see commands (privacy mode), so the step-by-step answers would never
-    // arrive: the wizard runs in private chats only, the group gets the alerts.
+    // arrive: adding requests runs in private chats only. Lists and status buttons are commands and
+    // button taps, which Telegram does deliver in groups, so those work in the team group too
+    // (Vi's choice, 2026-12-11: the group is staff only).
     if (msg?.chat?.type !== 'private') {
       if (cb) await this.telegram.api('answerCallbackQuery', { callback_query_id: cb.id }).catch(() => undefined);
-      const isCommand = typeof msg?.text === 'string' && msg.text.trim().startsWith('/');
-      if (cb || isCommand) {
-        const hasStaffList = !!this.config.get<string>('TELEGRAM_STAFF_IDS')?.trim();
-        await this.say(
-          chatId,
-          hasStaffList
-            ? 'Заявки й списки є в особистому чаті з ботом: відкрий бота й натисни Start.'
-            : 'Щоб додавати заявки й дивитися списки, впиши свій Telegram id у TELEGRAM_STAFF_IDS на сервері, потім пиши боту в особисті.',
-        );
+      const data = cb ? String(cb.data ?? '') : '';
+      // Without TELEGRAM_STAFF_IDS anyone in the group would pass isAllowed, so group membership
+      // would be the only guard on reading every request and changing statuses: then lists stay
+      // private and the group only gets the pointer below.
+      const hasStaffList = !!this.config.get<string>('TELEGRAM_STAFF_IDS')?.trim();
+      if (hasStaffList && cb && GROUP_BUTTON.test(data)) return this.onButton(key, chatId, data, Number(msg?.message_id) || undefined);
+      const command =
+        typeof msg?.text === 'string' && msg.text.trim().startsWith('/')
+          ? msg.text.trim().split(/[\s@]/)[0].toLowerCase()
+          : null;
+      if (hasStaffList && command === '/posylky') return this.listRuns(chatId, 'parcel');
+      if (hasStaffList && command === '/pasazhyry') return this.listRuns(chatId, 'booking');
+      if (cb || command) {
+        if (hasStaffList) {
+          await this.say(
+            chatId,
+            'Списки тут: /posylky, /pasazhyry. Додати заявку можна в особистому чаті з ботом: відкрий бота й натисни Start.',
+            GROUP_MENU,
+          );
+        } else {
+          await this.say(
+            chatId,
+            'Щоб дивитися списки й додавати заявки, впиши свій Telegram id у TELEGRAM_STAFF_IDS на сервері, потім пиши боту в особисті.',
+          );
+        }
       }
       return;
     }
 
-    const key = `${chatId}:${from.id}`;
     if (cb) {
       await this.telegram.api('answerCallbackQuery', { callback_query_id: cb.id }).catch(() => undefined);
       await this.onButton(key, chatId, String(cb.data ?? ''), Number(msg?.message_id) || undefined);
@@ -266,7 +302,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
   }
 
   // TELEGRAM_STAFF_IDS set: only those people may use the bot, in the alerts chat (e.g. the team
-  // group, where it only points them to a private chat) or in their own private chat with the bot.
+  // group, where it serves lists and status buttons only) or in their own private chat with the bot.
   // Not set: only the alerts chat (then a private chat id), anyone in it.
   private isAllowed(chatId: number, chatType: string | undefined, userId: number): boolean {
     const alertsChat = String(this.config.get<string>('TELEGRAM_CHAT_ID') ?? '');
@@ -277,6 +313,15 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     if (!staff.length) return String(chatId) === alertsChat;
     if (!staff.includes(String(userId))) return false;
     return String(chatId) === alertsChat || (chatType === 'private' && String(chatId) === String(userId));
+  }
+
+  private isGroup(chatId: number | string): boolean {
+    return String(chatId).startsWith('-');
+  }
+
+  // The add buttons only work in a private chat: the group gets the lists-only menu.
+  private menuFor(chatId: number) {
+    return this.isGroup(chatId) ? GROUP_MENU : MENU;
   }
 
   private say(chatId: number, text: string, reply_markup?: unknown) {
@@ -519,7 +564,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     const title = kind === 'parcel' ? '📦 Список посилок' : '🚌 Список пасажирів';
     if (!runs.length) return this.show(chatId, `${title}
 
-Немає актуальних рейсів.`, MENU, messageId);
+Немає актуальних рейсів.`, this.menuFor(chatId), messageId);
     return this.show(
       chatId,
       `${title}
@@ -545,7 +590,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
   // Step 2: the list itself, one page per message, with ◀ ▶ to page through in place.
   private async showList(chatId: number, kind: ListKind, runId: string, page: number, messageId?: number) {
     const run = await this.prisma.scheduleRun.findUnique({ where: { id: runId } });
-    if (!run) return this.show(chatId, 'Рейс не знайдено (могли видалити).', MENU, messageId);
+    if (!run) return this.show(chatId, 'Рейс не знайдено (могли видалити).', this.menuFor(chatId), messageId);
     const open = { scheduleRunId: runId, status: { not: 'CANCELLED' as const } };
     const gone = { scheduleRunId: runId, status: 'CANCELLED' as const };
     const [rows, cancelled] =
