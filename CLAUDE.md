@@ -12,6 +12,22 @@ Kyiv → Oslo / Bergen / Stavanger, Lviv → Oslo / Stockholm, Odessa → Stockh
 
 ---
 
+## Working Rules (read first)
+Shared by every Claude working on this repo: the cloud sessions and the local Claude Code on Vi's machine.
+
+- **Trunk = `chore/security/remove-hardcoded-dev-creds`** (the GitHub default branch). `main` is stale (dozens of commits behind): never branch from it or target PRs at it.
+- **Work through PRs** into the trunk, one topic per PR, merged only with green CI and the owner's OK. No force-push, no rewriting shared history, no direct pushes to the trunk. Subagents never commit or push (see Development Workflow).
+- **Nothing is deployed.** The app runs only locally, in Docker, on Vi's Windows machine (PowerShell). Railway/Vercel/R2 below are the *planned* hosting, not live; the Railway-specific code paths are for later. Don't assume a server, a deploy or a production DB exists.
+- **Secrets live only in the local `apps/api/.env`** (gitignored; template `apps/api/.env.example`). Never commit `.env` files, and never print secret values (JWT secrets, `TELEGRAM_BOT_TOKEN`, API keys) in chat, logs, PRs or commits.
+- **Required local env:** `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` set and *different* (the API refuses to boot otherwise, `config/env-check.ts`). `THROTTLE_DISABLED`/`MAIL_LOG_TO_CONSOLE` = `true` are local/e2e only, never on a server. `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`/`TELEGRAM_STAFF_IDS` are optional (empty = bot off); keep them empty for e2e runs.
+- **After pulling:** `pnpm install`, then `cd apps/api` and `npx prisma migrate deploy` (new migrations), then `pnpm dev` from the root. `docker-compose.yml` publishes Postgres on host port **5433**, so `DATABASE_URL` must match that port (the `.env.example` still says 5432).
+- **CI** (`.github/workflows/ci.yml`, ~5 min): build job (api + web) then Playwright e2e against a throwaway Postgres. Runners are pinned to `ubuntu-24.04` (Playwright 1.58 can't install browsers on `ubuntu-latest` = 26.04): don't unpin. Never skip or disable a test to get green.
+- **Placeholder contacts** in `apps/web/src/lib/contact.ts` stay until launch; replace them with the real phone/Viber/Telegram only then.
+- **Dependabot:** major bumps broke the API before (reverted in PR #16). Don't bulk-merge Dependabot PRs; take majors one at a time, each with green CI and a local check.
+- **Talking to Vi:** reply in Ukrainian, informal ("ти"), short and direct. No em dashes (—) in any text written for Vi.
+
+---
+
 ## Tech Stack
 
 ### Backend
@@ -41,6 +57,8 @@ Kyiv → Oslo / Bergen / Stavanger, Lviv → Oslo / Stockholm, Odessa → Stockh
 | Inter | Google Fonts | Typography |
 
 ### Infrastructure
+*Planned hosting: nothing is deployed yet, the app runs locally (see Working Rules).*
+
 | Service | Use | Cost/month |
 |---|---|---|
 | Railway | NestJS + PostgreSQL + Redis | ~$25 |
@@ -54,6 +72,8 @@ Kyiv → Oslo / Bergen / Stavanger, Lviv → Oslo / Stockholm, Odessa → Stockh
 ## Running the Project
 ```bash
 docker compose up -d                              # start PostgreSQL
+pnpm install                                      # after every pull
+cd apps/api && npx prisma migrate deploy         # apply new migrations
 pnpm dev                                          # API on :3001 + Web on :3000
 cd apps/api && npx ts-node prisma/seed.ts         # seed sample trips
 cd apps/api && npx prisma studio                  # visual DB browser at :5555
