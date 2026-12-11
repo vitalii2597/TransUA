@@ -41,7 +41,7 @@ function No() {
   );
 }
 
-const MAP: Record<FlagCode, () => JSX.Element> = { ua: Ua, pl: Pl, se: Se, no: No };
+const MAP: Record<FlagCode, () => React.JSX.Element> = { ua: Ua, pl: Pl, se: Se, no: No };
 
 export function Flag({ code, className = 'h-3.5 w-5' }: { code: FlagCode; className?: string }) {
   const F = MAP[code];
