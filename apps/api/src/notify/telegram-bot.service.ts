@@ -444,9 +444,11 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     // Remove first, so a double tap on "Зберегти" can't store the request twice.
     this.sessions.delete(key);
     const d = s.data;
+    let alertGroup: () => void;
     try {
       if (s.flow === 'parcel') {
-        await this.prisma.parcelRequest.create({
+        const { scheduleRun, ...request } = await this.prisma.parcelRequest.create({
+          include: { scheduleRun: true },
           data: {
             scheduleRunId: String(d.scheduleRunId),
             direction: d.direction as Direction,
@@ -457,8 +459,10 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
             comment: d.comment ? String(d.comment) : null,
           },
         });
+        alertGroup = () => this.telegram.notifyParcelRequest({ ...request, run: scheduleRun });
       } else {
-        await this.prisma.bookingRequest.create({
+        const { scheduleRun, ...request } = await this.prisma.bookingRequest.create({
+          include: { scheduleRun: true },
           data: {
             scheduleRunId: String(d.scheduleRunId),
             direction: d.direction as Direction,
@@ -470,11 +474,16 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
             comment: d.comment ? String(d.comment) : null,
           },
         });
+        alertGroup = () =>
+          this.telegram.notifyBookingRequest({ ...request, contactName: request.contactName ?? '', run: scheduleRun });
       }
     } catch (err) {
       this.logger.error(`Telegram bot could not save a ${s.flow} request: ${err instanceof Error ? err.message : err}`);
       return this.say(chatId, '⚠️ Не вдалося зберегти (рейс могли видалити). Спробуй ще раз.', MENU);
     }
+    // The team group sees staff-entered requests too, same alert as a website one. Skipped when the
+    // alerts chat is this very chat (no group): the wizard's own summary is already there.
+    if (String(chatId) !== String(this.config.get<string>('TELEGRAM_CHAT_ID') ?? '')) alertGroup();
     const page = s.flow === 'parcel' ? 'parcel-requests' : 'booking-requests';
     const button = this.telegram.adminButtonFor(page);
     return this.say(chatId, '✅ Збережено в базу.', {
