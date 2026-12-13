@@ -26,6 +26,9 @@ function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
+// bcrypt hash (cost 10, like real ones) of a throwaway string; never matches a real login.
+const TIMING_DUMMY_HASH = '$2b$10$SxryE0sMK8h/3RuPhGUfFOiS5L./ZXnoHR/89b9qlZ5LqAesLUq9K';
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -64,8 +67,10 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    const valid = user && (await bcrypt.compare(dto.password, user.passwordHash));
-    if (!valid) {
+    // Unknown email: still run one bcrypt compare, so the response time doesn't tell an
+    // attacker which emails have an account.
+    const valid = await bcrypt.compare(dto.password, user?.passwordHash ?? TIMING_DUMMY_HASH);
+    if (!user || !valid) {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' });
     }
 
