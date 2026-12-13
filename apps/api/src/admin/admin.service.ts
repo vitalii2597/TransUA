@@ -21,6 +21,27 @@ function clampPaging(page: number, limit: number) {
   };
 }
 
+// Staff search over requests, also used to answer GDPR access/erasure requests ("what do you hold on
+// +47 ..."). A query that is only a phone number (spaces, dashes, brackets and a leading 00 or + allowed)
+// matches stored phones, which are kept normalised; anything else is split into words that must each
+// match the name or a phone.
+function requestSearch(q?: string): { phone: string | null; words: string[] } | null {
+  const trimmed = q?.trim();
+  if (!trimmed) return null;
+  const compact = trimmed.replace(/[\s\-().]/g, '').replace(/^00/, '+');
+  if (/^\+?[0-9]{3,15}$/.test(compact)) return { phone: compact.replace(/^\+/, ''), words: [] };
+  const words = trimmed.split(/\s+/).filter(Boolean).slice(0, 5);
+  return words.length ? { phone: null, words } : null;
+}
+
+// The retention job deletes a run's requests 90 days after its returnDate, so a typo'd year there
+// (2025 for 2026) would wipe open requests. Only the core order is enforced; overrides stay free.
+function assertReturnAfterParcels(parcelsDate: Date, returnDate: Date) {
+  if (returnDate.getTime() < parcelsDate.getTime()) {
+    throw new BadRequestException({ code: 'RUN_DATES_ORDER', message: 'The return date cannot be before the parcels date' });
+  }
+}
+
 // @@unique([month, number]) violation → 409 the admin UI can explain, instead of a generic 500.
 function rethrowDuplicateRun(err: unknown): never {
   if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
@@ -158,6 +179,7 @@ export class AdminService {
     const destinationStart = dto.destinationStart ? new Date(dto.destinationStart) : addDays(passengersDate, 2);
     const destinationEnd = dto.destinationEnd ? new Date(dto.destinationEnd) : addDays(destinationStart, 3);
     const returnDate = dto.returnDate ? new Date(dto.returnDate) : destinationEnd;
+    assertReturnAfterParcels(parcelsDate, returnDate);
 
     const run = await this.prisma.scheduleRun
       .create({
@@ -187,6 +209,10 @@ export class AdminService {
     for (const field of dateFields) {
       if (dto[field] !== undefined) data[field] = new Date(dto[field] as string);
     }
+    assertReturnAfterParcels(
+      (data.parcelsDate as Date | undefined) ?? existing.parcelsDate,
+      (data.returnDate as Date | undefined) ?? existing.returnDate,
+    );
 
     const updated = await this.prisma.scheduleRun.update({ where: { id: runId }, data }).catch(rethrowDuplicateRun);
     return { data: updated, error: null };
@@ -223,11 +249,24 @@ export class AdminService {
     return { data: { id: runId }, error: null };
   }
 
-  async getBookingRequests(page = 1, limit = 20, filter: { runId?: string; status?: string } = {}) {
+  async getBookingRequests(page = 1, limit = 20, filter: { runId?: string; status?: string; q?: string } = {}) {
     ({ page, limit } = clampPaging(page, limit));
     const skip = (page - 1) * limit;
     const where: Prisma.BookingRequestWhereInput = {};
     if (filter.runId) where.scheduleRunId = filter.runId;
+    const search = requestSearch(filter.q);
+    if (search) {
+      where.AND = search.phone
+        ? [{ phone: { contains: search.phone } }]
+        : search.words.map((w) => ({
+            OR: [
+              { contactName: { contains: w, mode: 'insensitive' as const } },
+              { user: { firstName: { contains: w, mode: 'insensitive' as const } } },
+              { user: { lastName: { contains: w, mode: 'insensitive' as const } } },
+              { phone: { contains: w } },
+            ],
+          }));
+    }
     if (filter.status === 'NEW' || filter.status === 'CONFIRMED' || filter.status === 'CANCELLED') where.status = filter.status;
     const [requests, total] = await Promise.all([
       this.prisma.bookingRequest.findMany({
@@ -260,11 +299,23 @@ export class AdminService {
     return { data: { id }, error: null };
   }
 
-  async getParcelRequests(page = 1, limit = 20, filter: { runId?: string; status?: string } = {}) {
+  async getParcelRequests(page = 1, limit = 20, filter: { runId?: string; status?: string; q?: string } = {}) {
     ({ page, limit } = clampPaging(page, limit));
     const skip = (page - 1) * limit;
     const where: Prisma.ParcelRequestWhereInput = {};
     if (filter.runId) where.scheduleRunId = filter.runId;
+    const search = requestSearch(filter.q);
+    if (search) {
+      where.AND = search.phone
+        ? [{ OR: [{ phone: { contains: search.phone } }, { extraPhone: { contains: search.phone } }] }]
+        : search.words.map((w) => ({
+            OR: [
+              { senderName: { contains: w, mode: 'insensitive' as const } },
+              { phone: { contains: w } },
+              { extraPhone: { contains: w } },
+            ],
+          }));
+    }
     if (filter.status === 'NEW' || filter.status === 'CONFIRMED' || filter.status === 'CANCELLED') where.status = filter.status;
     const [requests, total] = await Promise.all([
       this.prisma.parcelRequest.findMany({

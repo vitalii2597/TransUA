@@ -66,7 +66,11 @@
     "viewTickets": "Se billettene dine",
     "findTrip": "Finn og bestill en tur",
     "noData": "Ingen data",
-    "confirmLogout": "Er du sikker på at du vil logge ut?"
+    "confirmLogout": "Er du sikker på at du vil logge ut?",
+    "deleteAccount": "Slett konto",
+    "deleteAccountHint": "Sletter kontoen din og data knyttet til den for godt: bestillinger, pakkeordrer og forespørsler om plass sendt mens du var logget inn.",
+    "deleteAccountConfirm": "Slette kontoen og alle dataene dine for godt? Dette kan ikke angres.",
+    "deleteAccountFailed": "Kunne ikke slette kontoen. Prøv igjen eller skriv til oss."
   },
   "home": {
     "corridor": "Ukraina / Polen ↔ Sverige / Norge",
@@ -245,6 +249,7 @@
     "searchUsers": "Søk etter navn, e-post eller telefon",
     "parcelRequests": "Pakkeforespørsler",
     "statusScheduled": "Planlagt",
+    "searchRequests": "Søk etter navn eller telefon",
     "allRuns": "Alle turer",
     "allStatuses": "Alle statuser",
     "pickupAddress": "Henteadresse",
@@ -382,7 +387,7 @@
     "invalidPhone": "Ugyldig telefonnummer",
     "required": "Påkrevd felt",
     "contactName": "Navnet ditt",
-    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne reisen.",
+    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne reisen. Bare teamet vårt ser dem, og de slettes automatisk etter turen.",
     "runFull": "Det er for mange forespørsler på denne avgangen nå. Ring oss, så ordner vi det."
   },
   "parcelRequest": {
@@ -415,7 +420,7 @@
     "tooManyAttempts": "For mange forsøk. Prøv igjen senere eller ring oss.",
     "invalidPhone": "Ugyldig telefonnummer",
     "required": "Påkrevd felt",
-    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne pakken.",
+    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne pakken. Bare teamet vårt ser dem, og de slettes automatisk etter turen.",
     "privacyLink": "Personvernerklæring"
   },
   "meta": {
@@ -424,6 +429,30 @@
     "tripsTitle": "Rutetabell Ukraina ↔ Norge",
     "tripsDescription": "Oppdatert rutetabell: datoer for pakker, avreise og retur. Bestill sete på et minutt, uten registrering.",
     "parcelRequestTitle": "Henting av pakke Ukraina ↔ Norge",
-    "parcelRequestDescription": "Send en forespørsel om henting av pakke hjemme, uten registrering. Vi ringer deg og avtaler dato og pris."
+    "parcelRequestDescription": "Send en forespørsel om henting av pakke hjemme, uten registrering. Vi ringer deg og avtaler dato og pris.",
+    "privacyTitle": "Personvernerklæring",
+    "privacyDescription": "Hvilke data TransUA samler inn fra forespørsler om plass og pakker, hvem som ser dem, hvor lenge vi lagrer dem og hvordan du sletter dem."
+  },
+  "privacyPolicy": {
+    "title": "Personvernerklæring",
+    "updated": "Oppdatert: desember 2026",
+    "s1h": "1. Hvem som er ansvarlig for dataene dine",
+    "s1b": "Behandlingsansvarlig: {company}, {city}. Spørsmål om dataene dine sender du til {email}.",
+    "s2h": "2. Hvilke data vi samler inn",
+    "s2b": "• Forespørsel om plass (uten konto): navn, telefon, fra og til, antall passasjerer, retning, tur og kommentaren din.\n• Forespørsel om henting av pakke (uten konto): avsenders navn, telefon og ekstra telefon, henteadresse, retning, tur, kommentar og hentedatoen vi setter.\n• Konto (valgfritt): fornavn, etternavn, e-post, telefon, språk, passord (vi lagrer bare en hash av det) og bestillingene dine, inkludert opplysninger om passasjerer du legger til (navn, telefon, dokumentnummer).\n• Tekniske data: IP-adressen, for å beskytte skjemaene mot spam. Vi lagrer den ikke sammen med forespørselen.\nIkke skriv mer enn nødvendig i kommentaren, for eksempel helseopplysninger eller dokumentnumre.",
+    "s3h": "3. Formål og rettslig grunnlag",
+    "s3b": "• For å ringe deg tilbake, avtale og gjennomføre reisen eller pakkeleveringen. Grunnlag: tiltak på din forespørsel før og under oppfyllelsen av en avtale (GDPR art. 6(1)(b)).\n• For å beskytte nettstedet mot spam og misbruk. Grunnlag: vår berettigede interesse (art. 6(1)(f)).\nVi selger ikke dataene dine, sender ikke reklame og tar ingen automatiserte avgjørelser om deg.",
+    "s4h": "4. Hvem som mottar dataene dine",
+    "s4b": "• Teamet vårt og sjåføren som kjører turen din, også i Ukraina: bare det som trengs for reisen eller pakken (navn, telefon, adresse).\n• Telegram: for hver ny forespørsel får vi en melding (navn, telefon, adresse eller rute, tur, kommentar) i en lukket chat for teamet, slik at vi kan ringe deg raskt.\n• Leverandøren av nettsted og database, og SendGrid (bare e-post for tilbakestilling av passord).\nHosting og SendGrid kan behandle data utenfor EØS. Da bygger vi på EUs standardkontraktsbestemmelser eller EU-US Data Privacy Framework. Telegram kan også behandle data utenfor EØS og tilbyr ikke slike kontraktsgarantier, så vi sender dit bare det som trengs for å behandle forespørselen din raskt. Overføring til sjåføren i Ukraina er nødvendig for å gjennomføre reisen eller leveringen du har bestilt (GDPR art. 49(1)(b)).",
+    "s5h": "5. Hvor lenge vi lagrer dataene",
+    "s5b": "• Forespørsler om plass og pakker (også kansellerte) slettes automatisk fra databasen vår {days} dager etter at turen har kommet tilbake. Kopier av meldingene i teamets Telegram-chat sletter vi når du ber om det.\n• Kontoen lagres til du sletter den. Du kan slette den når som helst på Min side, og da forsvinner alle data knyttet til den.\n• Innloggings- og tilbakestillingstokener slettes automatisk kort tid etter at de utløper (lenker for tilbakestilling av passord innen 2 dager).\n• Hvis du ber om det, sletter vi en forespørsel tidligere, sammen med kopiene i Telegram-chatten vår.",
+    "s6h": "6. Rettighetene dine",
+    "s6b": "Du har rett til å få vite hvilke data vi har om deg, få en kopi, få dem rettet eller slettet, begrense behandlingen eller protestere mot den. Skriv til {email} eller ring oss. Har du ingen konto, finner vi forespørslene dine via telefonnummeret. Vi svarer innen en måned. Du kan også klage til et datatilsyn: Datatilsynet i Norge, IMY i Sverige, eller tilsynet i landet ditt.",
+    "s7h": "7. Informasjonskapsler",
+    "s7b": "Vi bruker bare nødvendige informasjonskapsler: språket på nettstedet og, når du er logget inn, innloggingstokener (accessToken og refreshToken). Vi bruker ikke analyse, reklame eller sporingskapsler.",
+    "s8h": "8. Sikkerhet",
+    "s8b": "Nettstedet bruker HTTPS, passord lagres bare som hash, og forespørsler ses bare av teamet vårt etter innlogging i administrasjonen eller i den lukkede Telegram-chatten.",
+    "s9h": "9. Endringer",
+    "s9b": "Endrer vi denne erklæringen, oppdaterer vi datoen øverst på siden."
   }
 }

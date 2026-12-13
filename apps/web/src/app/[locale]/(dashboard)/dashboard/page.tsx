@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/Spinner';
+import { useToast } from '@/components/Toast';
 
 interface User {
   id: string;
@@ -29,6 +30,8 @@ export default function DashboardPage() {
   const router = useRouter();
   const { locale } = useParams<{ locale: string }>();
   const [user, setUser] = useState<User | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     api.get('/users/me')
@@ -40,6 +43,20 @@ export default function DashboardPage() {
     if (!confirm(tn('logout') + '?')) return;
     removeTokens();
     router.push(`/${locale}/login`);
+  }
+
+  // GDPR erasure: the API removes the user with their bookings, payments, parcels and requests.
+  async function handleDeleteAccount() {
+    if (!confirm(tc('deleteAccountConfirm'))) return;
+    setDeleting(true);
+    try {
+      await api.delete('/users/me');
+      removeTokens();
+      router.push(`/${locale}`);
+    } catch {
+      toast(tc('deleteAccountFailed'), 'error');
+      setDeleting(false);
+    }
   }
 
   if (!user) {
@@ -106,6 +123,14 @@ export default function DashboardPage() {
           </button>
         </Card>
       </div>
+
+      <Card className="p-6">
+        <h2 className="font-semibold text-ink">{tc('deleteAccount')}</h2>
+        <p className="mb-4 mt-1 text-sm text-slate-500">{tc('deleteAccountHint')}</p>
+        <Button variant="secondary" onClick={handleDeleteAccount} disabled={deleting}>
+          {tc('deleteAccount')}
+        </Button>
+      </Card>
     </Container>
   );
 }

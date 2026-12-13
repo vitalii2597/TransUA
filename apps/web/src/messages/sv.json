@@ -66,7 +66,11 @@
     "viewTickets": "Se dina biljetter",
     "findTrip": "Hitta och boka en resa",
     "noData": "Inga data",
-    "confirmLogout": "Är du säker på att du vill logga ut?"
+    "confirmLogout": "Är du säker på att du vill logga ut?",
+    "deleteAccount": "Radera konto",
+    "deleteAccountHint": "Raderar ditt konto och uppgifter som hör till det för gott: bokningar, paketbeställningar och platsförfrågningar som skickats när du var inloggad.",
+    "deleteAccountConfirm": "Radera kontot och alla dina uppgifter för gott? Det går inte att ångra.",
+    "deleteAccountFailed": "Kontot kunde inte raderas. Försök igen eller skriv till oss."
   },
   "home": {
     "corridor": "Ukraina / Polen ↔ Sverige / Norge",
@@ -245,6 +249,7 @@
     "searchUsers": "Sök på namn, e-post eller telefon",
     "parcelRequests": "Paketförfrågningar",
     "statusScheduled": "Inbokad",
+    "searchRequests": "Sök på namn eller telefon",
     "allRuns": "Alla resor",
     "allStatuses": "Alla statusar",
     "pickupAddress": "Hämtadress",
@@ -382,7 +387,7 @@
     "invalidPhone": "Ogiltigt telefonnummer",
     "required": "Obligatoriskt fält",
     "contactName": "Ditt namn",
-    "privacyNote": "Dina kontaktuppgifter används bara för att kontakta dig om den här resan.",
+    "privacyNote": "Dina kontaktuppgifter används bara för att kontakta dig om den här resan. Bara vårt team ser dem, och de raderas automatiskt efter resan.",
     "runFull": "Det finns för många förfrågningar på den här avgången just nu. Ring oss så ordnar vi det."
   },
   "parcelRequest": {
@@ -415,7 +420,7 @@
     "tooManyAttempts": "För många försök. Försök igen senare eller ring oss.",
     "invalidPhone": "Ogiltigt telefonnummer",
     "required": "Obligatoriskt fält",
-    "privacyNote": "Dina kontaktuppgifter används bara för att kontakta dig om detta paket.",
+    "privacyNote": "Dina kontaktuppgifter används bara för att kontakta dig om detta paket. Bara vårt team ser dem, och de raderas automatiskt efter resan.",
     "privacyLink": "Integritetspolicy"
   },
   "meta": {
@@ -424,6 +429,30 @@
     "tripsTitle": "Tidtabell Ukraina ↔ Norge",
     "tripsDescription": "Aktuell tidtabell: datum för paket, avresa och retur. Boka plats på en minut, utan registrering.",
     "parcelRequestTitle": "Upphämtning av paket Ukraina ↔ Norge",
-    "parcelRequestDescription": "Skicka en förfrågan om pakethämtning hemma, utan registrering. Vi ringer dig och kommer överens om datum och pris."
+    "parcelRequestDescription": "Skicka en förfrågan om pakethämtning hemma, utan registrering. Vi ringer dig och kommer överens om datum och pris.",
+    "privacyTitle": "Integritetspolicy",
+    "privacyDescription": "Vilka uppgifter TransUA samlar in från förfrågningar om plats och paket, vem som ser dem, hur länge vi sparar dem och hur du raderar dem."
+  },
+  "privacyPolicy": {
+    "title": "Integritetspolicy",
+    "updated": "Uppdaterad: december 2026",
+    "s1h": "1. Vem som ansvarar för dina uppgifter",
+    "s1b": "Personuppgiftsansvarig: {company}, {city}. Frågor om dina uppgifter skickar du till {email}.",
+    "s2h": "2. Vilka uppgifter vi samlar in",
+    "s2b": "• Förfrågan om plats (utan konto): namn, telefon, från och till, antal passagerare, riktning, resa och din kommentar.\n• Förfrågan om upphämtning av paket (utan konto): avsändarens namn, telefon och extra telefon, upphämtningsadress, riktning, resa, kommentar och det upphämtningsdatum vi bestämmer.\n• Konto (frivilligt): förnamn, efternamn, e-post, telefon, språk, lösenord (vi sparar bara en hash av det) och dina bokningar, inklusive uppgifter om passagerare du lägger till (namn, telefon, dokumentnummer).\n• Tekniska uppgifter: IP-adressen, för att skydda formulären mot spam. Vi sparar den inte tillsammans med förfrågan.\nSkriv inte mer än nödvändigt i kommentaren, till exempel hälsouppgifter eller dokumentnummer.",
+    "s3h": "3. Ändamål och rättslig grund",
+    "s3b": "• För att ringa upp dig, komma överens och genomföra resan eller paketleveransen. Grund: åtgärder på din begäran före och under fullgörandet av ett avtal (GDPR art. 6.1 b).\n• För att skydda webbplatsen mot spam och missbruk. Grund: vårt berättigade intresse (art. 6.1 f).\nVi säljer inte dina uppgifter, skickar ingen reklam och fattar inga automatiserade beslut om dig.",
+    "s4h": "4. Vem som får dina uppgifter",
+    "s4b": "• Vårt team och föraren som kör din resa, även i Ukraina: bara det som behövs för resan eller paketet (namn, telefon, adress).\n• Telegram: för varje ny förfrågan får vi ett meddelande (namn, telefon, adress eller rutt, resa, kommentar) i en stängd chatt för teamet, så att vi kan ringa dig snabbt.\n• Leverantören av webbplats och databas, samt SendGrid (bara e-post för återställning av lösenord).\nHosting och SendGrid kan behandla uppgifter utanför EES. Då stödjer vi oss på EU:s standardavtalsklausuler eller EU-US Data Privacy Framework. Telegram kan också behandla uppgifter utanför EES och erbjuder inga sådana avtalsgarantier, så vi skickar dit bara det som behövs för att snabbt hantera din förfrågan. Överföring till föraren i Ukraina är nödvändig för att genomföra resan eller leveransen du har beställt (GDPR art. 49.1 b).",
+    "s5h": "5. Hur länge vi sparar uppgifterna",
+    "s5b": "• Förfrågningar om plats och paket (även avbokade) raderas automatiskt från vår databas {days} dagar efter att resan har kommit tillbaka. Kopior av meddelandena i teamets Telegram-chatt raderar vi när du ber om det.\n• Kontot sparas tills du raderar det. Du kan radera det när som helst på Mina sidor, och då försvinner alla uppgifter som hör till det.\n• Inloggnings- och återställningstokens raderas automatiskt kort efter att de har gått ut (länkar för återställning av lösenord inom 2 dagar).\n• Om du ber om det raderar vi en förfrågan tidigare, tillsammans med kopiorna i vår Telegram-chatt.",
+    "s6h": "6. Dina rättigheter",
+    "s6b": "Du har rätt att få veta vilka uppgifter vi har om dig, få en kopia, få dem rättade eller raderade, begränsa behandlingen eller invända mot den. Skriv till {email} eller ring oss. Har du inget konto hittar vi dina förfrågningar via telefonnumret. Vi svarar inom en månad. Du kan också klaga hos en dataskyddsmyndighet: IMY i Sverige, Datatilsynet i Norge, eller myndigheten i ditt land.",
+    "s7h": "7. Kakor",
+    "s7b": "Vi använder bara nödvändiga kakor: webbplatsens språk och, när du är inloggad, inloggningstokens (accessToken och refreshToken). Vi använder inte analys, reklam eller spårningskakor.",
+    "s8h": "8. Säkerhet",
+    "s8b": "Webbplatsen använder HTTPS, lösenord sparas bara som hash, och förfrågningar ses bara av vårt team efter inloggning i administrationen eller i den stängda Telegram-chatten.",
+    "s9h": "9. Ändringar",
+    "s9b": "Om vi ändrar denna policy uppdaterar vi datumet högst upp på sidan."
   }
 }
