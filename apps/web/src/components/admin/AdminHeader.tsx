@@ -23,6 +23,7 @@ export function AdminHeader() {
     { path: '/booking-requests', label: t('tabPassengers') },
     { path: '/schedule-runs', label: t('tabSchedule') },
     { path: '/routes', label: t('tabRoutes') },
+    { path: '/settings', label: t('tabSettings') },
   ];
   const isActive = (path: string) =>
     path === '' ? pathname === base || pathname === `${base}/` : pathname.startsWith(`${base}${path}`);

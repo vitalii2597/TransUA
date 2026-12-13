@@ -1,6 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'fs';
 import path from 'path';
+import { clearSiteSettingsFields } from './helpers/db';
 
 const ORIGIN = 'http://localhost:3000';
 const LOCALES = ['uk', 'no', 'sv', 'pl'] as const;
@@ -36,17 +37,29 @@ async function expectNoRawText(page: Page, errors: string[]) {
 }
 
 test.describe('Terms of service — localized', () => {
+  // The support email comes from the admin-edited SiteSettings (GET /settings); with the field empty
+  // the page shows the placeholder asserted below. Clear just that field (not the whole row, which
+  // site-settings.spec.ts may be using in a parallel worker; that spec never sets supportEmail).
+  test.beforeAll(async () => {
+    await clearSiteSettingsFields(['supportEmail']);
+  });
+
   for (const locale of ['uk', 'sv', 'pl', 'no'] as const) {
     test(`${locale}: title, all 11 section headings and no raw keys`, async ({ page }) => {
+      // Up to ~30 s of polling: the web app caches the settings for 30 s, so a value cleared just now may linger.
+      test.setTimeout(90_000);
       const errors = trackIntlErrors(page);
       const m = MESSAGES[locale].termsPage;
       await page.goto(`${ORIGIN}/${locale}/terms`);
       const main = page.getByRole('main');
+      // Placeholder from legalDetails() in lib/siteSettings.ts while SiteSettings.supportEmail is empty.
+      await expect(async () => {
+        await page.reload();
+        await expect(main).toContainText('support@transua.no', { timeout: 3000 });
+      }).toPass({ timeout: 60_000, intervals: [0, 2000, 5000] });
       await expect(main.getByRole('heading', { level: 1 })).toHaveText(m.title);
       await expect(main.getByText(m.updated, { exact: true })).toBeVisible();
       await expect(main.getByRole('heading', { level: 2 })).toHaveText(TERMS_SECTIONS.map((s) => m[`${s}h`]));
-      // Values are filled in from LEGAL in lib/contact.ts.
-      await expect(main).toContainText('support@transua.no');
       await expect(page).toHaveTitle(new RegExp(MESSAGES[locale].meta.termsTitle));
       await expectNoRawText(page, errors);
     });

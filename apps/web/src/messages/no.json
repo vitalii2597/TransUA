@@ -15,7 +15,8 @@
     "barSeat": "Sete",
     "barParcel": "Pakke",
     "barCall": "Ring",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chatWhatsapp": "Skriv på WhatsApp"
   },
   "auth": {
     "login": "Logg inn",
@@ -297,7 +298,36 @@
     "otherSections": "Annet",
     "callCustomer": "Ring",
     "runSummaryParcels": "Denne turen: nye {new}, registrert {confirmed}, kansellert {cancelled}",
-    "runSummaryPassengers": "Denne turen (personer): nye {new}, bekreftet {confirmed}, kansellert {cancelled}"
+    "runSummaryPassengers": "Denne turen (personer): nye {new}, bekreftet {confirmed}, kansellert {cancelled}",
+    "tabSettings": "Innstillinger",
+    "settingsTitle": "Nettstedsinnstillinger",
+    "settingsIntro": "Kontakter og firmaopplysninger som kundene ser: i toppen, bunnteksten, pakkeskjemaet, personvernerklæringen og vilkårene. Et tomt felt viser en plassholder på nettstedet.",
+    "settingsContacts": "Kontakter",
+    "settingsMainPhone": "Hovedtelefon",
+    "settingsMainPhoneHint": "«Ring»-knappen på hele nettstedet. Internasjonalt format, f.eks. +4712345678.",
+    "settingsViber": "Viber",
+    "settingsWhatsapp": "WhatsApp",
+    "settingsSameAsMain": "Tomt = hovedtelefonen.",
+    "settingsTelegram": "Telegram",
+    "settingsTelegramHint": "Brukernavn uten @ eller lenken t.me/…",
+    "settingsExtraContacts": "Andre kontakter",
+    "settingsExtraContactsHint": "Vises i bunnteksten som de er, f.eks.: +380501234567 (Ivan). Opptil 12 linjer.",
+    "settingsParcels": "Pakker",
+    "settingsParcelDropoff": "Hvor pakker fra Ukraina sendes",
+    "settingsParcelDropoffHint": "Vises på pakkeskjemaet for retning Norge, f.eks. Nova Poshta-filial og mottaker.",
+    "settingsCompany": "Firmaopplysninger",
+    "settingsCompanyName": "Firmanavn",
+    "settingsOrgNumber": "Organisasjonsnummer",
+    "settingsCompanyAddress": "Adresse",
+    "settingsPrivacyEmail": "E-post for personvern",
+    "settingsPrivacyEmailHint": "Står i personvernerklæringen: hit skriver folk for å få innsyn i eller slette dataene sine.",
+    "settingsSupportEmail": "E-post for kundeservice",
+    "settingsSave": "Lagre",
+    "settingsSaved": "Lagret",
+    "settingsSaveFailed": "Kunne ikke lagre",
+    "settingsLoadFailed": "Kunne ikke laste innstillingene",
+    "settingsDelay": "Endringer vises på nettstedet innen et halvt minutt.",
+    "settingsRetry": "Prøv igjen"
   },
   "driver": {
     "title": "Sjåførpanel",
@@ -358,7 +388,8 @@
     "addressPlaceholder": "[Kontoradresse]",
     "rights": "Alle rettigheter forbeholdt.",
     "privacy": "Personvern",
-    "terms": "Vilkår"
+    "terms": "Vilkår",
+    "regNumber": "Org.nr: {number}"
   },
   "bookRequest": {
     "eyebrow": "Reiseforespørsel",
@@ -421,7 +452,8 @@
     "invalidPhone": "Ugyldig telefonnummer",
     "required": "Påkrevd felt",
     "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne pakken. Bare teamet vårt ser dem.",
-    "privacyLink": "Personvernerklæring"
+    "privacyLink": "Personvernerklæring",
+    "dropoffTitle": "Du kan også sende den med post til adressen vår"
   },
   "meta": {
     "homeTitle": "TransUA: buss og pakker Ukraina ↔ Norge, Sverige",

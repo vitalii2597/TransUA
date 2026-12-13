@@ -17,6 +17,7 @@ import { BookingRequestsModule } from './booking-requests/booking-requests.modul
 import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
 import { NotifyModule } from './notify/notify.module';
 import { RetentionModule } from './retention/retention.module';
+import { SettingsModule } from './settings/settings.module';
 import { ParcelRequestsController } from './parcel-requests/parcel-requests.controller';
 import { BookingRequestsController } from './booking-requests/booking-requests.controller';
 
@@ -58,6 +59,7 @@ const throttleDisabled = () => process.env.THROTTLE_DISABLED === 'true';
     BookingRequestsModule,
     ParcelRequestsModule,
     RetentionModule,
+    SettingsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
+import { useSiteSettings } from '@/components/SiteSettingsProvider';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
@@ -51,6 +52,7 @@ const selectCls =
 const DIRECTIONS: ParcelDirection[] = ['TO_UKRAINE', 'TO_NORWAY'];
 
 export default function ParcelRequestPage() {
+  const { parcelDropoff } = useSiteSettings();
   const t = useTranslations('parcelRequest');
   const tc = useTranslations('common');
   const th = useTranslations('home');
@@ -258,6 +260,14 @@ export default function ParcelRequestPage() {
                   </p>
                 )}
               </Field>
+
+              {/* Parcels from Ukraine can also be sent to the team by post (e.g. Nova Poshta): set in /admin/settings. */}
+              {direction === 'TO_NORWAY' && parcelDropoff && (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+                  <p className="font-medium text-ink">{t('dropoffTitle')}</p>
+                  <p className="mt-1 whitespace-pre-line text-slate-600">{parcelDropoff}</p>
+                </div>
+              )}
 
               <Field label={t('senderName')} htmlFor="senderName" error={errors.senderName?.message}>
                 <Input id="senderName" autoComplete="name" {...register('senderName')} />

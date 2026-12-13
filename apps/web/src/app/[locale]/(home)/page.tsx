@@ -12,7 +12,7 @@ import { SprinterJourney } from '@/components/SprinterJourney';
 import { NordicMountains } from '@/components/NordicMountains';
 import { Flag } from '@/components/Flags';
 import api from '@/lib/api';
-import { CONTACT } from '@/lib/contact';
+import { useContact } from '@/components/SiteSettingsProvider';
 import {
   type Run,
   type ScheduleRunRow,
@@ -40,6 +40,7 @@ const MAX_ROUTES = 8;
 const isPlaceholder = (s: string) => s.includes('[');
 
 export default function HomePage() {
+  const CONTACT = useContact();
   const t = useTranslations('home');
   const tt = useTranslations('trips');
   const { locale } = useParams<{ locale: string }>();

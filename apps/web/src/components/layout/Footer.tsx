@@ -8,11 +8,13 @@ import { useTranslations } from 'next-intl';
 import { Bus, Phone, MessageCircle, Send } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { Flag } from '@/components/Flags';
-import { CONTACT } from '@/lib/contact';
+import { useContact, useSiteSettings } from '@/components/SiteSettingsProvider';
 
 const COUNTRIES = ['UA', 'PL', 'SE', 'NO'] as const;
 
 export default function Footer() {
+  const CONTACT = useContact();
+  const settings = useSiteSettings();
   const t = useTranslations('nav');
   const tf = useTranslations('footer');
   const params = useParams<{ locale: string }>();
@@ -105,17 +107,28 @@ export default function Footer() {
                   <Send className="h-4 w-4" aria-hidden="true" /> {t('chatTelegram')}
                 </a>
               </li>
+              {CONTACT.whatsappHref && (
+                <li>
+                  <a href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2 ${linkCls}`}>
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" /> {t('chatWhatsapp')}
+                  </a>
+                </li>
+              )}
             </ul>
+            {/* Other numbers with names, as staff typed them in /admin/settings (plain text). */}
+            {CONTACT.extraContacts && (
+              <p className="mt-3 whitespace-pre-line font-mono text-xs tabular text-slate-300">{CONTACT.extraContacts}</p>
+            )}
           </div>
         </div>
 
-        {/* company details build trust — replace placeholders with the real registration details */}
+        {/* company details build trust: from /admin/settings, placeholders until they are filled in */}
         <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-slate-400 lg:flex-row lg:items-center lg:justify-between">
           <p className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-5">
             <span>© {year} TransUA. {tf('rights')}</span>
-            <span>{tf('companyPlaceholder')}</span>
-            <span>{tf('regNumberPlaceholder')}</span>
-            <span>{tf('addressPlaceholder')}</span>
+            <span>{settings.companyName ?? tf('companyPlaceholder')}</span>
+            <span>{settings.orgNumber ? tf('regNumber', { number: settings.orgNumber }) : tf('regNumberPlaceholder')}</span>
+            <span>{settings.companyAddress ?? tf('addressPlaceholder')}</span>
           </p>
           <p className="flex gap-5">
             <Link href={`/${locale}/privacy`} className="transition-colors hover:text-white">{tf('privacy')}</Link>

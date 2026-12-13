@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ChevronDown, Package, Phone, Ticket } from 'lucide-react';
-import { CONTACT } from '@/lib/contact';
+import { useContact } from '@/components/SiteSettingsProvider';
 import {
   type Run,
   type ScheduleRunRow,
@@ -27,6 +27,7 @@ import {
 } from '@/lib/scheduleRun';
 
 export default function TripsPage() {
+  const CONTACT = useContact();
   const t = useTranslations('trips');
   const th = useTranslations('home');
   const tc = useTranslations('common');
