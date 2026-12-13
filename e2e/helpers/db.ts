@@ -249,6 +249,9 @@ export interface E2eBookingRequestRow {
   status: 'NEW' | 'CONFIRMED' | 'CANCELLED';
   contactName: string;
   phone: string;
+  comment?: string | null;
+  /** Set to mimic a row the retention job already anonymized (archive record). */
+  anonymizedAt?: Date;
 }
 
 /**
@@ -278,6 +281,9 @@ export interface E2eParcelRequestRow {
   senderName: string;
   phone: string;
   extraPhone?: string;
+  pickupAddress?: string;
+  /** Set to mimic a row the retention job already anonymized (archive record). */
+  anonymizedAt?: Date;
 }
 
 /** Inserts parcel requests on a run straight in the DB with any status. Cleaned up by `deleteScheduleRuns`. */

@@ -13,8 +13,13 @@ export const LEGAL = {
   company: 'TransUA',
   city: 'Oslo, Norway',
   privacyEmail: 'privacy@transua.no',
+  supportEmail: 'support@transua.no',
 };
 
-// Days the API keeps seat / parcel requests after their run's return date (REQUEST_RETENTION_DAYS
-// in apps/api/.env, default 90). The privacy policy quotes it, so change both together.
-export const REQUEST_RETENTION_DAYS = 90;
+// How long the API keeps contact details on seat / parcel requests after their run returns, before
+// it anonymizes them (REQUEST_ARCHIVE_YEARS / REQUEST_UNCONFIRMED_DAYS in apps/api/.env). The
+// privacy policy quotes these, so change both places together.
+export const REQUEST_ARCHIVE_YEARS = 3; // CONFIRMED requests
+export const REQUEST_UNCONFIRMED_DAYS = 365; // NEW and CANCELLED requests
+// Auto-delete timer set in the staff Telegram group (a Telegram setting, not code: keep it switched on).
+export const TELEGRAM_AUTODELETE_MONTHS = 1;

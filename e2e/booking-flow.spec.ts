@@ -49,6 +49,6 @@ test.describe('Navigation', () => {
 
   test('terms page loads', async ({ page }) => {
     await page.goto(`${BASE}/terms`);
-    await expect(page.locator('text=Terms of Service')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Умови користування' })).toBeVisible();
   });
 });

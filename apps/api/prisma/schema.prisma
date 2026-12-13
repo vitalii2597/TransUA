@@ -262,6 +262,8 @@ model BookingRequest {
   comment       String?
   status        BookingRequestStatus @default(NEW)
   createdAt     DateTime             @default(now())
+  // Set by the retention job when it strips the contact details; the row stays as an archive record.
+  anonymizedAt  DateTime?
 
   @@index([scheduleRunId])
   @@index([userId])
@@ -286,6 +288,8 @@ model ParcelRequest {
   // Set by staff once the pickup is scheduled ("Записали на 10/12"). Calendar day, stored as UTC midnight.
   pickupDate    DateTime?
   createdAt     DateTime             @default(now())
+  // Set by the retention job when it strips the contact details; the row stays as an archive record.
+  anonymizedAt  DateTime?
 
   @@index([scheduleRunId])
   @@index([phone])

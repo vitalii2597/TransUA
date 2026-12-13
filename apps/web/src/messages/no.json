@@ -387,7 +387,7 @@
     "invalidPhone": "Ugyldig telefonnummer",
     "required": "Påkrevd felt",
     "contactName": "Navnet ditt",
-    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne reisen. Bare teamet vårt ser dem, og de slettes automatisk etter turen.",
+    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne reisen. Bare teamet vårt ser dem.",
     "runFull": "Det er for mange forespørsler på denne avgangen nå. Ring oss, så ordner vi det."
   },
   "parcelRequest": {
@@ -420,7 +420,7 @@
     "tooManyAttempts": "For mange forsøk. Prøv igjen senere eller ring oss.",
     "invalidPhone": "Ugyldig telefonnummer",
     "required": "Påkrevd felt",
-    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne pakken. Bare teamet vårt ser dem, og de slettes automatisk etter turen.",
+    "privacyNote": "Kontaktinformasjonen din brukes kun til å kontakte deg om denne pakken. Bare teamet vårt ser dem.",
     "privacyLink": "Personvernerklæring"
   },
   "meta": {
@@ -431,7 +431,9 @@
     "parcelRequestTitle": "Henting av pakke Ukraina ↔ Norge",
     "parcelRequestDescription": "Send en forespørsel om henting av pakke hjemme, uten registrering. Vi ringer deg og avtaler dato og pris.",
     "privacyTitle": "Personvernerklæring",
-    "privacyDescription": "Hvilke data TransUA samler inn fra forespørsler om plass og pakker, hvem som ser dem, hvor lenge vi lagrer dem og hvordan du sletter dem."
+    "privacyDescription": "Hvilke data TransUA samler inn fra forespørsler om plass og pakker, hvem som ser dem, hvor lenge vi lagrer dem og hvordan du sletter dem.",
+    "termsTitle": "Vilkår",
+    "termsDescription": "Slik fungerer forespørsler om plass og pakker hos TransUA: bekreftelse per telefon, kontant betaling til sjåføren, regler for pakker og ansvar."
   },
   "privacyPolicy": {
     "title": "Personvernerklæring",
@@ -441,11 +443,11 @@
     "s2h": "2. Hvilke data vi samler inn",
     "s2b": "• Forespørsel om plass (uten konto): navn, telefon, fra og til, antall passasjerer, retning, tur og kommentaren din.\n• Forespørsel om henting av pakke (uten konto): avsenders navn, telefon og ekstra telefon, henteadresse, retning, tur, kommentar og hentedatoen vi setter.\n• Konto (valgfritt): fornavn, etternavn, e-post, telefon, språk, passord (vi lagrer bare en hash av det) og bestillingene dine, inkludert opplysninger om passasjerer du legger til (navn, telefon, dokumentnummer).\n• Tekniske data: IP-adressen, for å beskytte skjemaene mot spam. Vi lagrer den ikke sammen med forespørselen.\nIkke skriv mer enn nødvendig i kommentaren, for eksempel helseopplysninger eller dokumentnumre.",
     "s3h": "3. Formål og rettslig grunnlag",
-    "s3b": "• For å ringe deg tilbake, avtale og gjennomføre reisen eller pakkeleveringen. Grunnlag: tiltak på din forespørsel før og under oppfyllelsen av en avtale (GDPR art. 6(1)(b)).\n• For å beskytte nettstedet mot spam og misbruk. Grunnlag: vår berettigede interesse (art. 6(1)(f)).\nVi selger ikke dataene dine, sender ikke reklame og tar ingen automatiserte avgjørelser om deg.",
+    "s3b": "• For å ringe deg tilbake, avtale og gjennomføre reisen eller pakkeleveringen. Grunnlag: tiltak på din forespørsel før og under oppfyllelsen av en avtale (GDPR art. 6(1)(b)).\n• For å beskytte nettstedet mot spam og misbruk. Grunnlag: vår berettigede interesse (art. 6(1)(f)).\n• Forespørsler vi har bekreftet med deg, lagrer vi med kontaktopplysninger en tid etter turen for å kunne håndtere eventuelle krav eller spørsmål (den alminnelige foreldelsesfristen i Norge er 3 år). Grunnlag: vår berettigede interesse (art. 6(1)(f)).\nVi selger ikke dataene dine, sender ikke reklame og tar ingen automatiserte avgjørelser om deg.",
     "s4h": "4. Hvem som mottar dataene dine",
     "s4b": "• Teamet vårt og sjåføren som kjører turen din, også i Ukraina: bare det som trengs for reisen eller pakken (navn, telefon, adresse).\n• Telegram: for hver ny forespørsel får vi en melding (navn, telefon, adresse eller rute, tur, kommentar) i en lukket chat for teamet, slik at vi kan ringe deg raskt.\n• Leverandøren av nettsted og database, og SendGrid (bare e-post for tilbakestilling av passord).\nHosting og SendGrid kan behandle data utenfor EØS. Da bygger vi på EUs standardkontraktsbestemmelser eller EU-US Data Privacy Framework. Telegram kan også behandle data utenfor EØS og tilbyr ikke slike kontraktsgarantier, så vi sender dit bare det som trengs for å behandle forespørselen din raskt. Overføring til sjåføren i Ukraina er nødvendig for å gjennomføre reisen eller leveringen du har bestilt (GDPR art. 49(1)(b)).",
     "s5h": "5. Hvor lenge vi lagrer dataene",
-    "s5b": "• Forespørsler om plass og pakker (også kansellerte) slettes automatisk fra databasen vår {days} dager etter at turen har kommet tilbake. Kopier av meldingene i teamets Telegram-chat sletter vi når du ber om det.\n• Kontoen lagres til du sletter den. Du kan slette den når som helst på Min side, og da forsvinner alle data knyttet til den.\n• Innloggings- og tilbakestillingstokener slettes automatisk kort tid etter at de utløper (lenker for tilbakestilling av passord innen 2 dager).\n• Hvis du ber om det, sletter vi en forespørsel tidligere, sammen med kopiene i Telegram-chatten vår.",
+    "s5b": "• Kontaktopplysningene (navn, telefon, adresse, kommentar) i bekreftede forespørsler lagrer vi i {years} år etter at turen har kommet tilbake, og i ubekreftede og kansellerte i {days, plural, one {# dag} other {# dager}}, for å kunne svare på spørsmål eller klager. Deretter sletter vi dem, og i arkivet ligger bare data uten kontaktopplysninger igjen: tur, retning, steder, antall passasjerer, status og dato.\n• Meldinger om forespørsler i teamets gruppechat i Telegram slettes automatisk etter {telegramMonths, plural, one {# måned} other {# måneder}}.\n• Kontoen lagres til du sletter den. Du kan slette den når som helst på Min side, og da forsvinner alle data knyttet til den.\n• Innloggings- og tilbakestillingstokener slettes automatisk kort tid etter at de utløper (lenker for tilbakestilling av passord innen 2 dager).\n• Hvis du ber om det, sletter vi en forespørsel tidligere, sammen med kopiene i Telegram-chatten vår.",
     "s6h": "6. Rettighetene dine",
     "s6b": "Du har rett til å få vite hvilke data vi har om deg, få en kopi, få dem rettet eller slettet, begrense behandlingen eller protestere mot den. Skriv til {email} eller ring oss. Har du ingen konto, finner vi forespørslene dine via telefonnummeret. Vi svarer innen en måned. Du kan også klage til et datatilsyn: Datatilsynet i Norge, IMY i Sverige, eller tilsynet i landet ditt.",
     "s7h": "7. Informasjonskapsler",
@@ -454,5 +456,31 @@
     "s8b": "Nettstedet bruker HTTPS, passord lagres bare som hash, og forespørsler ses bare av teamet vårt etter innlogging i administrasjonen eller i den lukkede Telegram-chatten.",
     "s9h": "9. Endringer",
     "s9b": "Endrer vi denne erklæringen, oppdaterer vi datoen øverst på siden."
+  },
+  "termsPage": {
+    "title": "Vilkår",
+    "updated": "Oppdatert: desember 2026",
+    "s1h": "1. Hvem vi er",
+    "s1b": "Nettstedet og transporten leveres av {company}, {city}. Disse vilkårene gjelder når du sender en forespørsel om plass eller henting av pakke, reiser med oss, sender en pakke eller bruker nettstedet.",
+    "s2h": "2. Forespørsel om plass",
+    "s2b": "En forespørsel på nettstedet eller per telefon er ennå ikke en bestilling. Vi ringer deg og avtaler dato, påstigningsadresse og pris. Plassen er bestilt først etter denne samtalen. Er det ingen ledige plasser, sier vi fra og foreslår en annen tur.",
+    "s3h": "3. Pris og betaling",
+    "s3b": "Prisen avtaler vi med deg per telefon før reisen eller hentingen. Du betaler kontant til sjåføren: for reisen på avreisedagen, for pakken ved henting, med mindre vi har avtalt noe annet. Ingen forskuddsbetaling.",
+    "s4h": "4. Reisen",
+    "s4b": "• Ta med gyldige dokumenter for grensepassering (pass og ved behov oppholdstillatelse eller visum). Blir du avvist av grensemyndighetene, kan vi ikke stå ansvarlig for det.\n• Vær på påstigningsstedet til avtalt tid. Blir du forsinket, ring sjåføren.\n• Mengde og størrelse på bagasje avtaler vi i samtalen.\n• Sjåføren kan nekte å ta med en passasjer som utgjør en fare for andres sikkerhet.",
+    "s5h": "5. Pakker",
+    "s5b": "• Avsenderen er ansvarlig for at innholdet er lovlig og ærlig beskrevet.\n• Du kan ikke sende noe som er forbudt etter lov eller tollregler i Ukraina, Polen, Sverige eller Norge, blant annet narkotika, våpen, eksplosiver og brannfarlige stoffer, og heller ikke penger og verdisaker uten særskilt avtale.\n• Størrelse, vekt og lettbedervelige varer avtaler vi i samtalen.\n• Tollen kan kontrollere pakken. Eventuell toll og avgifter betales av avsender eller mottaker.",
+    "s6h": "6. Endringer og avbestilling",
+    "s6b": "Har planene dine endret seg, gi oss beskjed per telefon så tidlig som mulig. På grunn av kø på grensen, vær, veiforhold eller krav fra myndighetene kan vi endre dato eller tid for turen. Da varsler vi deg og foreslår et alternativ. Siden det ikke er forskuddsbetaling, er det ingenting å refundere.",
+    "s7h": "7. Ansvar",
+    "s7b": "Vi er ansvarlige for skade vi har forårsaket ved egen feil, innenfor det loven fastsetter. Vi er ikke ansvarlige for forsinkelser på grunn av grense- eller tollkontroll, vær, ulykker på veien og andre forhold vi ikke kan påvirke. Fortell oss på forhånd om verdifullt innhold i pakken. Disse vilkårene begrenser ikke rettighetene dine etter ufravikelig forbrukerlovgivning.",
+    "s8h": "8. Nettstedet og kontoen",
+    "s8b": "Du trenger ikke konto for å sende en forespørsel. Har du opprettet en, pass godt på passordet. Du kan slette kontoen når som helst på Min side. Ikke send oppdiktede forespørsler eller andres opplysninger uten deres samtykke.",
+    "s9h": "9. Personopplysninger",
+    "s9b": "Hvordan vi behandler opplysningene dine, står i personvernerklæringen.",
+    "s10h": "10. Lovvalg og tvister",
+    "s10b": "Norsk rett gjelder for disse vilkårene. Er du forbruker, beholder du rettighetene etter ufravikelig lov i landet du bor i. Går noe galt, skriv eller ring oss først, så prøver vi å løse det. Du kan også få gratis hjelp: i Norge hos Forbrukerrådet, i Sverige hos Allmänna reklamationsnämnden (ARN).",
+    "s11h": "11. Kontakt",
+    "s11b": "{company} · {city} · {email}"
   }
 }

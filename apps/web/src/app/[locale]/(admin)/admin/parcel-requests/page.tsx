@@ -153,9 +153,12 @@ export default function AdminParcelRequestsPage() {
   };
   const phones = (r: ParcelRequest) => (
     <>
-      <a href={`tel:${r.phone}`} className="font-mono text-xs tabular text-brand-700 hover:underline">
-        {r.phone}
-      </a>
+      {/* Archived (anonymized) requests have no phone left. */}
+      {r.phone && (
+        <a href={`tel:${r.phone}`} className="font-mono text-xs tabular text-brand-700 hover:underline">
+          {r.phone}
+        </a>
+      )}
       {r.extraPhone && (
         <>
           <br />
@@ -252,13 +255,16 @@ export default function AdminParcelRequestsPage() {
                     <p className="font-medium text-ink">{r.senderName}</p>
                     <p className="mt-0.5">{phones(r)}</p>
                   </div>
-                  <a
-                    href={`tel:${r.phone}`}
-                    aria-label={`${t('callCustomer')} ${r.senderName}`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"
-                  >
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                  {/* Archived (anonymized) requests have no phone left to call. */}
+                  {r.phone && (
+                    <a
+                      href={`tel:${r.phone}`}
+                      aria-label={`${t('callCustomer')} ${r.senderName}`}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"
+                    >
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
                 <p className="mt-3 text-slate-700">{direction(r)}</p>
                 <p className="mt-2 whitespace-pre-line break-words text-slate-700">{r.pickupAddress}</p>
