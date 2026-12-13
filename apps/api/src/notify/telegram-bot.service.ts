@@ -708,8 +708,10 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     const card = buildRequestCard(kind, r.scheduleRun, r);
     // "Записали на 10/12": for a parcel the date is the usual way to confirm it, so it comes first.
     const pickup = 'pickupDate' in r && r.pickupDate;
+    // An archived (anonymized) request is read-only: no contact left to call, nothing to reopen.
+    const archived = r.anonymizedAt !== null;
     const dateRow =
-      kind === 'parcel' && r.status !== 'CANCELLED'
+      kind === 'parcel' && r.status !== 'CANCELLED' && !archived
         ? [[{
             text: r.status === 'NEW' ? '📅 Записати на дату' : pickup ? '📅 Змінити дату забору' : '📅 Вказати дату забору',
             callback_data: `rd:${r.id}:0:${page}`,
@@ -718,7 +720,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     return this.show(chatId, note ? `${note}\n\n${card}` : card, {
       inline_keyboard: [
         ...dateRow,
-        statusRow,
+        ...(archived ? [] : [statusRow]),
         [{ text: '📋 До списку', callback_data: `${LIST_PREFIX[kind]}:${r.scheduleRunId}:${page}` }],
       ],
     }, messageId);
@@ -737,7 +739,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     // Only if the status is still the one the card showed: a colleague may have changed it from
     // another card or the admin panel meanwhile, and an old card must not silently undo that.
     // A deleted request matches nothing too; the redraw below then says it's gone.
-    const where = { id, status: was };
+    const where = { id, status: was, anonymizedAt: null };
     const { count } =
       kind === 'parcel'
         ? await this.prisma.parcelRequest.updateMany({ where, data: { status } })
@@ -825,19 +827,19 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
   // "Записано": that's what the date means to the customer ("Записали на 10/12").
   private async setPickupDate(chatId: number, staffId: string, id: string, date: Date | null, page: number, messageId?: number) {
     const day = date ? utcDay(date) : null;
-    const found = await this.prisma.parcelRequest.findUnique({ where: { id }, select: { status: true } });
-    if (!found) return this.showRequest(chatId, 'parcel', id, page, messageId);
+    const found = await this.prisma.parcelRequest.findUnique({ where: { id }, select: { status: true, anonymizedAt: true } });
+    if (!found || found.anonymizedAt) return this.showRequest(chatId, 'parcel', id, page, messageId);
     if (found.status === 'CANCELLED' && day) {
       return this.showRequest(chatId, 'parcel', id, page, messageId, '⚠️ Заявку скасовано, дату не змінено.');
     }
     // Only a request that is still new gets confirmed; a status a colleague set meanwhile stays.
     const confirmed = day
-      ? (await this.prisma.parcelRequest.updateMany({ where: { id, status: 'NEW' }, data: { pickupDate: day, status: 'CONFIRMED' } })).count
+      ? (await this.prisma.parcelRequest.updateMany({ where: { id, status: 'NEW', anonymizedAt: null }, data: { pickupDate: day, status: 'CONFIRMED' } })).count
       : 0;
     const { count } = confirmed
       ? { count: confirmed }
       : await this.prisma.parcelRequest.updateMany({
-          where: { id, ...(day ? { status: { not: 'CANCELLED' as const } } : {}) },
+          where: { id, anonymizedAt: null, ...(day ? { status: { not: 'CANCELLED' as const } } : {}) },
           data: { pickupDate: day },
         });
     // Ids only: no customer data in the log.

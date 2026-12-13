@@ -34,12 +34,17 @@ function requestSearch(q?: string): { phone: string | null; words: string[] } | 
   return words.length ? { phone: null, words } : null;
 }
 
-// The retention job deletes a run's requests 90 days after its returnDate, so a typo'd year there
-// (2025 for 2026) would wipe open requests. Only the core order is enforced; overrides stay free.
+// The retention job anonymizes a run's requests a set time after its returnDate, so a typo'd year
+// there (2025 for 2026) would wipe the contacts of open requests. Only the core order is enforced; overrides stay free.
 function assertReturnAfterParcels(parcelsDate: Date, returnDate: Date) {
   if (returnDate.getTime() < parcelsDate.getTime()) {
     throw new BadRequestException({ code: 'RUN_DATES_ORDER', message: 'The return date cannot be before the parcels date' });
   }
+}
+
+// Anonymized requests are an archive record: reopening one would leave a NEW request nobody can call.
+function archivedRequest() {
+  return new ConflictException({ code: 'REQUEST_ARCHIVED', message: 'This request is archived (contact details removed) and cannot be changed' });
 }
 
 // @@unique([month, number]) violation → 409 the admin UI can explain, instead of a generic 500.
@@ -287,6 +292,7 @@ export class AdminService {
   async patchBookingRequestStatus(id: string, status: 'NEW' | 'CONFIRMED' | 'CANCELLED') {
     const existing = await this.prisma.bookingRequest.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException({ code: 'BOOKING_REQUEST_NOT_FOUND', message: 'Booking request not found' });
+    if (existing.anonymizedAt) throw archivedRequest();
     const updated = await this.prisma.bookingRequest.update({ where: { id }, data: { status } });
     return { data: updated, error: null };
   }
@@ -337,6 +343,7 @@ export class AdminService {
   async patchParcelRequest(id: string, dto: PatchParcelRequestDto) {
     const existing = await this.prisma.parcelRequest.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException({ code: 'PARCEL_REQUEST_NOT_FOUND', message: 'Parcel request not found' });
+    if (existing.anonymizedAt) throw archivedRequest();
     const data: Prisma.ParcelRequestUpdateInput = {};
     if (dto.status !== undefined) data.status = dto.status;
     if (dto.pickupDate !== undefined) {

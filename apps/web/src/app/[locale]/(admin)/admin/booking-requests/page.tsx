@@ -222,18 +222,23 @@ export default function AdminBookingRequestsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-medium text-ink">{name(r)}</p>
-                    <a href={`tel:${r.phone}`} className="font-mono text-xs tabular text-brand-700">
-                      {r.phone}
-                    </a>
+                    {r.phone && (
+                      <a href={`tel:${r.phone}`} className="font-mono text-xs tabular text-brand-700">
+                        {r.phone}
+                      </a>
+                    )}
                     {r.user && <p className="text-xs text-slate-500">{r.user.email}</p>}
                   </div>
-                  <a
-                    href={`tel:${r.phone}`}
-                    aria-label={`${t('callCustomer')} ${name(r)}`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"
-                  >
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                  {/* Archived (anonymized) requests have no phone left to call. */}
+                  {r.phone && (
+                    <a
+                      href={`tel:${r.phone}`}
+                      aria-label={`${t('callCustomer')} ${name(r)}`}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"
+                    >
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
                 <p className="mt-3 text-slate-700">{direction(r)}</p>
                 <p className="mt-2 break-words text-slate-700">
@@ -288,10 +293,14 @@ export default function AdminBookingRequestsPage() {
                       </td>
                       <td className="px-4 py-3">
                         {name(r)}
-                        <br />
-                        <a href={`tel:${r.phone}`} className="font-mono text-xs tabular text-brand-700 hover:underline">
-                          {r.phone}
-                        </a>
+                        {r.phone && (
+                          <>
+                            <br />
+                            <a href={`tel:${r.phone}`} className="font-mono text-xs tabular text-brand-700 hover:underline">
+                              {r.phone}
+                            </a>
+                          </>
+                        )}
                         {r.user && (
                           <>
                             <br />
