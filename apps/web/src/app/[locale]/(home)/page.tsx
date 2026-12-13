@@ -118,7 +118,7 @@ export default function HomePage() {
           <NordicMountains night className="!h-full" />
         </div>
         <div className="absolute inset-x-0 bottom-0 h-12 bg-black/30" aria-hidden="true">
-          <SprinterJourney tone="night" />
+          <SprinterJourney />
         </div>
 
         <Container className="relative pb-52 pt-12 sm:pb-60 sm:pt-16">
