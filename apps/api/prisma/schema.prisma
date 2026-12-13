@@ -148,7 +148,6 @@ model BookingPassenger {
   bookingId      String
   booking        Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   fullName       String
-  documentNumber String?
   phone          String?
 }
 

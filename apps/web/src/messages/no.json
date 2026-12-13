@@ -158,7 +158,6 @@
     "addPassenger": "Legg til passasjer",
     "removePassenger": "Fjern",
     "fullName": "Fullt navn",
-    "documentNumber": "Dokumentnummer",
     "paymentMethod": "Betalingsmåte",
     "cashPayment": "Kontanter til sjåføren",
     "cardComingSoon": "Kortbetaling — kommer snart",
