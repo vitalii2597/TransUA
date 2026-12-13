@@ -129,6 +129,16 @@ test.describe.serial('Security hardening', () => {
     expect(res.status()).toBe(400);
   });
 
+  test('login rejects a password over 128 characters', async ({ request }) => {
+    const res = await request.post(`${API}/auth/login`, {
+      data: {
+        email: `e2e_${Date.now()}_long@test.com`,
+        password: 'A1!' + 'a'.repeat(126),
+      },
+    });
+    expect(res.status()).toBe(400);
+  });
+
   test('forgot-password: a second request within the cooldown issues no new token', async ({ request }) => {
     const user = await registerUser(request);
     const send = () => request.post(`${API}/auth/forgot-password`, { data: { email: user.email, locale: 'uk' } });
