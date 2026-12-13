@@ -8,7 +8,7 @@ import { Bus, Menu, X, Phone, MessageCircle, Send } from 'lucide-react';
 import { isAuthenticated, removeTokens, currentRole } from '@/lib/auth';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
-import { CONTACT } from '@/lib/contact';
+import { useContact } from '@/components/SiteSettingsProvider';
 
 const LOCALES = [
   { code: 'uk', label: 'UA' },
@@ -18,6 +18,7 @@ const LOCALES = [
 ];
 
 export default function Navbar() {
+  const CONTACT = useContact();
   const t = useTranslations('nav');
   const tc = useTranslations('common');
   const params = useParams<{ locale: string }>();

@@ -294,3 +294,21 @@ model ParcelRequest {
   @@index([scheduleRunId])
   @@index([phone])
 }
+
+// Contacts and company details shown on the public site, edited by admins at /admin/settings
+// instead of being hardcoded. A single row (id 1); an empty field falls back to the site's placeholder.
+model SiteSettings {
+  id             Int      @id @default(1)
+  mainPhone      String?
+  viberPhone     String?
+  whatsappPhone  String?
+  telegram       String?  // username without @
+  extraContacts  String?  // free text, several lines (e.g. other phones with names)
+  parcelDropoff  String?  // how / where to hand in parcels in Ukraine (e.g. a Nova Poshta branch)
+  companyName    String?
+  orgNumber      String?
+  companyAddress String?
+  privacyEmail   String?
+  supportEmail   String?
+  updatedAt      DateTime @updatedAt
+}

@@ -302,3 +302,30 @@ export async function createParcelRequestRows(scheduleRunId: string, rows: E2ePa
     await prisma.$disconnect();
   }
 }
+
+/**
+ * Deletes the SiteSettings row (id 1), so the API returns nulls and the site falls back to its
+ * placeholders. The web app caches GET /settings for 30 s, so pages may show old values for that long.
+ */
+export async function resetSiteSettings(): Promise<void> {
+  const prisma = new PrismaClient();
+  try {
+    await prisma.siteSettings.deleteMany({});
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/**
+ * Clears only the given SiteSettings fields (no row is created if there is none). Lets a spec put
+ * the fields it asserts back to their placeholders without wiping a row that another spec running
+ * in parallel (site-settings.spec.ts) is using.
+ */
+export async function clearSiteSettingsFields(fields: string[]): Promise<void> {
+  const prisma = new PrismaClient();
+  try {
+    await prisma.siteSettings.updateMany({ data: Object.fromEntries(fields.map((f) => [f, null])) });
+  } finally {
+    await prisma.$disconnect();
+  }
+}

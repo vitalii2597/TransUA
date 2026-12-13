@@ -15,7 +15,8 @@
     "barSeat": "Miejsce",
     "barParcel": "Paczka",
     "barCall": "Zadzwoń",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chatWhatsapp": "Napisz na WhatsApp"
   },
   "auth": {
     "login": "Zaloguj się",
@@ -297,7 +298,36 @@
     "otherSections": "Inne",
     "callCustomer": "Zadzwoń",
     "runSummaryParcels": "Ten kurs: nowe {new}, zapisane {confirmed}, anulowane {cancelled}",
-    "runSummaryPassengers": "Ten kurs (osoby): nowe {new}, potwierdzone {confirmed}, anulowane {cancelled}"
+    "runSummaryPassengers": "Ten kurs (osoby): nowe {new}, potwierdzone {confirmed}, anulowane {cancelled}",
+    "tabSettings": "Ustawienia",
+    "settingsTitle": "Ustawienia strony",
+    "settingsIntro": "Kontakty i dane firmy widoczne dla klientów: w nagłówku, stopce, formularzu paczki, polityce prywatności i regulaminie. Puste pole pokazuje na stronie symbol zastępczy.",
+    "settingsContacts": "Kontakty",
+    "settingsMainPhone": "Główny telefon",
+    "settingsMainPhoneHint": "Przycisk «Zadzwoń» na całej stronie. Format międzynarodowy, np. +4712345678.",
+    "settingsViber": "Viber",
+    "settingsWhatsapp": "WhatsApp",
+    "settingsSameAsMain": "Puste = główny telefon.",
+    "settingsTelegram": "Telegram",
+    "settingsTelegramHint": "Nazwa użytkownika bez @ lub link t.me/…",
+    "settingsExtraContacts": "Inne kontakty",
+    "settingsExtraContactsHint": "Pokazywane w stopce tak, jak są, np.: +380501234567 (Ivan). Do 12 wierszy.",
+    "settingsParcels": "Paczki",
+    "settingsParcelDropoff": "Dokąd wysyłać paczki z Ukrainy",
+    "settingsParcelDropoffHint": "Pokazywane w formularzu paczki dla kierunku do Norwegii, np. oddział Nova Poshta i odbiorca.",
+    "settingsCompany": "Dane firmy",
+    "settingsCompanyName": "Nazwa firmy",
+    "settingsOrgNumber": "Numer rejestrowy (org.nr)",
+    "settingsCompanyAddress": "Adres",
+    "settingsPrivacyEmail": "E-mail w sprawach danych",
+    "settingsPrivacyEmailHint": "Podany w polityce prywatności: tu pisze się, aby uzyskać lub usunąć swoje dane.",
+    "settingsSupportEmail": "E-mail obsługi klienta",
+    "settingsSave": "Zapisz",
+    "settingsSaved": "Zapisano",
+    "settingsSaveFailed": "Nie udało się zapisać",
+    "settingsLoadFailed": "Nie udało się wczytać ustawień",
+    "settingsDelay": "Zmiany pojawiają się na stronie w ciągu pół minuty.",
+    "settingsRetry": "Spróbuj ponownie"
   },
   "driver": {
     "title": "Panel kierowcy",
@@ -358,7 +388,8 @@
     "addressPlaceholder": "[Adres biura]",
     "rights": "Wszelkie prawa zastrzeżone.",
     "privacy": "Polityka prywatności",
-    "terms": "Regulamin"
+    "terms": "Regulamin",
+    "regNumber": "NIP/Nr rej.: {number}"
   },
   "bookRequest": {
     "eyebrow": "Zgłoszenie podróży",
@@ -421,7 +452,8 @@
     "invalidPhone": "Nieprawidłowy numer telefonu",
     "required": "Pole wymagane",
     "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej paczki. Widzi je tylko nasz zespół.",
-    "privacyLink": "Polityka prywatności"
+    "privacyLink": "Polityka prywatności",
+    "dropoffTitle": "Możesz też wysłać pocztą na nasz adres"
   },
   "meta": {
     "homeTitle": "TransUA: bus i paczki Ukraina ↔ Norwegia, Szwecja",

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Ticket, Package, Phone } from 'lucide-react';
-import { CONTACT } from '@/lib/contact';
+import { useContact } from '@/components/SiteSettingsProvider';
 
 // Pages a customer browses before deciding. Forms, auth, cabinet, admin and driver
 // pages keep the bottom edge free for their own submit buttons.
@@ -12,6 +12,7 @@ const SHOW_ON = ['', '/trips', '/parcels'];
 
 /** Thumb-reach actions pinned to the bottom of the screen on phones. */
 export default function MobileActionBar() {
+  const CONTACT = useContact();
   const t = useTranslations('nav');
   const params = useParams<{ locale: string }>();
   const locale = params?.locale || 'uk';

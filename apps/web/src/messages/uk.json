@@ -15,7 +15,8 @@
     "barSeat": "Місце",
     "barParcel": "Посилка",
     "barCall": "Дзвінок",
-    "admin": "Адмінка"
+    "admin": "Адмінка",
+    "chatWhatsapp": "Написати у WhatsApp"
   },
   "auth": {
     "login": "Увійти",
@@ -297,7 +298,36 @@
     "otherSections": "Інше",
     "callCustomer": "Подзвонити",
     "runSummaryParcels": "По цьому рейсу: нові {new}, записано {confirmed}, скасовано {cancelled}",
-    "runSummaryPassengers": "По цьому рейсу (людей): нові {new}, підтверджено {confirmed}, скасовано {cancelled}"
+    "runSummaryPassengers": "По цьому рейсу (людей): нові {new}, підтверджено {confirmed}, скасовано {cancelled}",
+    "tabSettings": "Налаштування",
+    "settingsTitle": "Налаштування сайту",
+    "settingsIntro": "Контакти і дані фірми, які бачать клієнти: у шапці, футері, на формі посилки, в політиці конфіденційності та умовах. Порожнє поле показує на сайті заглушку.",
+    "settingsContacts": "Контакти",
+    "settingsMainPhone": "Основний телефон",
+    "settingsMainPhoneHint": "Кнопка «Подзвонити» на всьому сайті. Міжнародний формат, наприклад +4712345678.",
+    "settingsViber": "Viber",
+    "settingsWhatsapp": "WhatsApp",
+    "settingsSameAsMain": "Порожньо = основний телефон.",
+    "settingsTelegram": "Telegram",
+    "settingsTelegramHint": "Ім’я користувача без @ або посилання t.me/…",
+    "settingsExtraContacts": "Інші контакти",
+    "settingsExtraContactsHint": "Показуються у футері як є, наприклад: +380501234567 (Іван). До 12 рядків.",
+    "settingsParcels": "Посилки",
+    "settingsParcelDropoff": "Куди надсилати посилки з України",
+    "settingsParcelDropoffHint": "Показується на формі посилки для напрямку в Норвегію, наприклад відділення Нової Пошти й отримувач.",
+    "settingsCompany": "Дані фірми",
+    "settingsCompanyName": "Назва фірми",
+    "settingsOrgNumber": "Реєстраційний номер (org.nr)",
+    "settingsCompanyAddress": "Адреса",
+    "settingsPrivacyEmail": "Email для питань про дані",
+    "settingsPrivacyEmailHint": "Його вказано в політиці конфіденційності: туди пишуть, щоб отримати чи видалити свої дані.",
+    "settingsSupportEmail": "Email підтримки",
+    "settingsSave": "Зберегти",
+    "settingsSaved": "Збережено",
+    "settingsSaveFailed": "Не вдалося зберегти",
+    "settingsLoadFailed": "Не вдалося завантажити налаштування",
+    "settingsDelay": "На сайті зміни з’являються протягом пів хвилини.",
+    "settingsRetry": "Спробувати ще раз"
   },
   "driver": {
     "title": "Кабінет водія",
@@ -358,7 +388,8 @@
     "addressPlaceholder": "[Адреса офісу]",
     "rights": "Усі права захищені.",
     "privacy": "Політика конфіденційності",
-    "terms": "Умови користування"
+    "terms": "Умови користування",
+    "regNumber": "Рег. номер: {number}"
   },
   "bookRequest": {
     "eyebrow": "Заявка на поїздку",
@@ -421,7 +452,8 @@
     "invalidPhone": "Невірний номер телефону",
     "required": "Обов’язкове поле",
     "privacyNote": "Ваші контакти використовуються лише для зв’язку щодо цієї посилки. Їх бачить лише наша команда.",
-    "privacyLink": "Політика конфіденційності"
+    "privacyLink": "Політика конфіденційності",
+    "dropoffTitle": "Можна надіслати поштою на нашу адресу"
   },
   "meta": {
     "homeTitle": "TransUA: автобус і посилки Україна ↔ Норвегія, Швеція",
