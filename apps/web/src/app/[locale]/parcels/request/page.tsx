@@ -53,6 +53,7 @@ const DIRECTIONS: ParcelDirection[] = ['TO_UKRAINE', 'TO_NORWAY'];
 export default function ParcelRequestPage() {
   const t = useTranslations('parcelRequest');
   const tc = useTranslations('common');
+  const th = useTranslations('home');
   const { locale } = useParams<{ locale: string }>();
   const toast = useToast();
   const intlLocale = { uk: 'uk-UA', no: 'nb-NO', sv: 'sv-SE', pl: 'pl-PL' }[locale] ?? 'en-GB';
@@ -191,7 +192,8 @@ export default function ParcelRequestPage() {
   const noOpenRuns = DIRECTIONS.every((d) => openRuns(d).length === 0);
   const runLabel = (r: Run) => {
     const month = parseLocalDate(`${r.month}-01`).toLocaleDateString(intlLocale, { month: 'long', year: 'numeric' });
-    return `${month} · ${t('run')} ${r.number}`;
+    // same "Рейс №N · month" label as the home page, /trips and the admin
+    return th('nextRunTitle', { number: r.number, month });
   };
   const selectedRun = openRuns(direction).find((r) => r.id === scheduleRunId);
   const fromNorway = direction === 'TO_UKRAINE';

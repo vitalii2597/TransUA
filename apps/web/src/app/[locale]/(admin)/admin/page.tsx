@@ -38,7 +38,7 @@ export default function AdminPage() {
 
   if (!overview)
     return failed ? (
-      <Container className="max-w-5xl py-10 text-sm text-slate-500">{t('overviewLoadFailed')}</Container>
+      <Container className="max-w-7xl py-10 text-sm text-slate-500">{t('overviewLoadFailed')}</Container>
     ) : (
       <div className="flex justify-center py-20">
         <Spinner />
@@ -59,7 +59,7 @@ export default function AdminPage() {
   );
 
   return (
-    <Container className="max-w-5xl py-8">
+    <Container className="max-w-7xl py-8">
       <h1 className="mb-6 font-display text-2xl text-ink sm:text-3xl">{t('overviewTitle')}</h1>
 
       {/* Waiting for a call back */}

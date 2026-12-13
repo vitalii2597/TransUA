@@ -140,10 +140,10 @@ export default function HomePage() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">{t('tagline')}</p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button href={`/${locale}/trips`} size="lg" variant="accent">
+                <Button href={`/${locale}/trips`} size="lg" variant="accent" className="w-full sm:w-auto">
                   {t('bookSeat')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
-                <Button href={`/${locale}/parcels/request`} size="lg" variant="onDark">
+                <Button href={`/${locale}/parcels/request`} size="lg" variant="onDark" className="w-full sm:w-auto">
                   {t('orderPickup')}
                 </Button>
               </div>
@@ -226,12 +226,12 @@ export default function HomePage() {
                 <span className="absolute -right-2.5 -top-2.5 h-5 w-5 rounded-full bg-night" />
               </div>
 
-              <div className="flex flex-wrap gap-2.5 px-6 py-5">
+              <div className={`gap-2.5 px-6 py-5 ${nextRun ? 'grid sm:grid-cols-2' : 'flex'}`}>
                 {nextRun ? (
                   <>
                   <Button
                     href={nextRunBookable ? `/${locale}/book/${nextRun.id}` : `/${locale}/trips`}
-                    className="w-full sm:w-auto"
+                    className="w-full"
                     aria-label={`${t('bookSeat')} — ${t('nextRunTitle', { number: nextRun.number, month: nextRunMonthLabel })}`}
                   >
                     <Ticket className="h-4 w-4" aria-hidden="true" />
@@ -240,7 +240,7 @@ export default function HomePage() {
                   <Button
                     href={nextRunParcelOpen ? `/${locale}/parcels/request?run=${nextRun.id}` : `/${locale}/parcels/request`}
                     variant="secondary"
-                    className="w-full sm:w-auto"
+                    className="w-full"
                   >
                     <Package className="h-4 w-4" aria-hidden="true" />
                     {t('orderPickup')}
