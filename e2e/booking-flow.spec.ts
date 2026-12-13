@@ -44,7 +44,7 @@ test.describe('Navigation', () => {
 
   test('privacy page loads', async ({ page }) => {
     await page.goto(`${BASE}/privacy`);
-    await expect(page.locator('text=Privacy Policy')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Політика конфіденційності' })).toBeVisible();
   });
 
   test('terms page loads', async ({ page }) => {

@@ -66,7 +66,11 @@
     "viewTickets": "Zobacz swoje bilety",
     "findTrip": "Znajdź i zarezerwuj przejazd",
     "noData": "Brak danych",
-    "confirmLogout": "Czy na pewno chcesz się wylogować?"
+    "confirmLogout": "Czy na pewno chcesz się wylogować?",
+    "deleteAccount": "Usuń konto",
+    "deleteAccountHint": "Trwale usuwa Twoje konto i powiązane z nim dane: rezerwacje, zamówienia paczek i zgłoszenia na miejsce wysłane po zalogowaniu.",
+    "deleteAccountConfirm": "Usunąć konto i wszystkie Twoje dane na zawsze? Tego nie można cofnąć.",
+    "deleteAccountFailed": "Nie udało się usunąć konta. Spróbuj ponownie lub napisz do nas."
   },
   "home": {
     "corridor": "Ukraina / Polska ↔ Szwecja / Norwegia",
@@ -245,6 +249,7 @@
     "searchUsers": "Szukaj po imieniu, e-mailu lub telefonie",
     "parcelRequests": "Zgłoszenia paczek",
     "statusScheduled": "Zaplanowane",
+    "searchRequests": "Szukaj po imieniu lub telefonie",
     "allRuns": "Wszystkie kursy",
     "allStatuses": "Wszystkie statusy",
     "pickupAddress": "Adres odbioru",
@@ -382,7 +387,7 @@
     "invalidPhone": "Nieprawidłowy numer telefonu",
     "required": "Pole wymagane",
     "contactName": "Twoje imię",
-    "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej podróży.",
+    "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej podróży. Widzi je tylko nasz zespół i są automatycznie usuwane po kursie.",
     "runFull": "Na ten kurs jest teraz zbyt wiele zgłoszeń. Zadzwoń do nas, a wszystko zapiszemy."
   },
   "parcelRequest": {
@@ -415,7 +420,7 @@
     "tooManyAttempts": "Zbyt wiele prób. Spróbuj później lub zadzwoń do nas.",
     "invalidPhone": "Nieprawidłowy numer telefonu",
     "required": "Pole wymagane",
-    "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej paczki.",
+    "privacyNote": "Twoje dane kontaktowe służą wyłącznie do kontaktu w sprawie tej paczki. Widzi je tylko nasz zespół i są automatycznie usuwane po kursie.",
     "privacyLink": "Polityka prywatności"
   },
   "meta": {
@@ -424,6 +429,30 @@
     "tripsTitle": "Rozkład kursów Ukraina ↔ Norwegia",
     "tripsDescription": "Aktualny rozkład: daty wysyłki paczek, wyjazdu i powrotu. Zarezerwuj miejsce w minutę, bez rejestracji.",
     "parcelRequestTitle": "Odbiór paczki Ukraina ↔ Norwegia",
-    "parcelRequestDescription": "Zgłoś odbiór paczki z domu, bez rejestracji. Oddzwonimy i ustalimy datę oraz cenę."
+    "parcelRequestDescription": "Zgłoś odbiór paczki z domu, bez rejestracji. Oddzwonimy i ustalimy datę oraz cenę.",
+    "privacyTitle": "Polityka prywatności",
+    "privacyDescription": "Jakie dane TransUA zbiera ze zgłoszeń na miejsce i paczki, kto je widzi, jak długo je przechowujemy i jak je usunąć."
+  },
+  "privacyPolicy": {
+    "title": "Polityka prywatności",
+    "updated": "Aktualizacja: grudzień 2026",
+    "s1h": "1. Kto odpowiada za Twoje dane",
+    "s1b": "Administrator danych: {company}, {city}. W sprawach dotyczących Twoich danych pisz na {email}.",
+    "s2h": "2. Jakie dane zbieramy",
+    "s2b": "• Zgłoszenie na miejsce (bez konta): imię, telefon, skąd i dokąd, liczba pasażerów, kierunek, kurs i Twój komentarz.\n• Zgłoszenie odbioru paczki (bez konta): imię nadawcy, telefon i dodatkowy telefon, adres odbioru, kierunek, kurs, komentarz oraz ustalona przez nas data odbioru.\n• Konto (opcjonalnie): imię, nazwisko, e-mail, telefon, język, hasło (przechowujemy tylko jego hash) i Twoje rezerwacje, w tym dane dodanych przez Ciebie pasażerów (imię, telefon, numer dokumentu).\n• Dane techniczne: adres IP, aby chronić formularze przed spamem. Nie zapisujemy go razem ze zgłoszeniem.\nNie wpisuj w komentarzu zbędnych informacji, np. danych o zdrowiu czy numerów dokumentów.",
+    "s3h": "3. Cel i podstawa prawna",
+    "s3b": "• Aby oddzwonić, uzgodnić i zrealizować przejazd lub dostawę paczki. Podstawa: działania na Twoje żądanie przed zawarciem i w trakcie wykonania umowy (RODO art. 6 ust. 1 lit. b).\n• Aby chronić stronę przed spamem i nadużyciami. Podstawa: nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f).\nNie sprzedajemy Twoich danych, nie wysyłamy reklam i nie podejmujemy wobec Ciebie zautomatyzowanych decyzji.",
+    "s4h": "4. Kto otrzymuje Twoje dane",
+    "s4b": "• Nasz zespół i kierowca obsługujący Twój kurs, także na Ukrainie: tylko to, co potrzebne do przejazdu lub paczki (imię, telefon, adres).\n• Telegram: o każdym nowym zgłoszeniu dostajemy wiadomość (imię, telefon, adres lub trasa, kurs, komentarz) na zamknięty czat zespołu, aby szybko do Ciebie oddzwonić.\n• Hosting strony i bazy danych oraz SendGrid (tylko e-maile do resetu hasła).\nHosting i SendGrid mogą przetwarzać dane poza EOG. Wtedy opieramy się na standardowych klauzulach umownych UE lub EU-US Data Privacy Framework. Telegram również może przetwarzać dane poza EOG i nie zapewnia takich gwarancji umownych, dlatego przekazujemy tam tylko to, co potrzebne do szybkiej obsługi Twojego zgłoszenia. Przekazanie danych kierowcy na Ukrainie jest niezbędne do wykonania zamówionego przejazdu lub dostawy (RODO art. 49 ust. 1 lit. b).",
+    "s5h": "5. Jak długo przechowujemy dane",
+    "s5b": "• Zgłoszenia na miejsce i odbioru paczek (także anulowane) są automatycznie usuwane z naszej bazy danych {days} dni po powrocie kursu. Kopie wiadomości na czacie zespołu w Telegramie usuwamy na Twoją prośbę.\n• Konto przechowujemy, dopóki go nie usuniesz. Możesz je usunąć w każdej chwili w swoim panelu, a wraz z nim znikają wszystkie powiązane dane.\n• Tokeny logowania i resetu hasła są usuwane automatycznie wkrótce po wygaśnięciu (linki do resetu hasła w ciągu 2 dni).\n• Na Twoją prośbę usuniemy zgłoszenie wcześniej, razem z jego kopiami na naszym czacie w Telegramie.",
+    "s6h": "6. Twoje prawa",
+    "s6b": "Masz prawo dowiedzieć się, jakie dane o Tobie przechowujemy, otrzymać ich kopię, sprostować je, usunąć, ograniczyć ich przetwarzanie lub wnieść sprzeciw. Napisz na {email} lub zadzwoń do nas. Jeśli nie masz konta, znajdziemy Twoje zgłoszenia po numerze telefonu. Odpowiadamy w ciągu miesiąca. Możesz też złożyć skargę do organu ochrony danych: w Norwegii Datatilsynet, w Szwecji IMY, w Polsce Prezes UODO, lub do organu w Twoim kraju.",
+    "s7h": "7. Pliki cookie",
+    "s7b": "Używamy tylko niezbędnych plików cookie: języka strony oraz, gdy jesteś zalogowany, tokenów logowania (accessToken i refreshToken). Nie używamy analityki, reklam ani cookie śledzących.",
+    "s8h": "8. Bezpieczeństwo",
+    "s8b": "Strona działa przez HTTPS, hasła są przechowywane tylko jako hash, a zgłoszenia widzi wyłącznie nasz zespół po zalogowaniu do panelu lub na zamkniętym czacie w Telegramie.",
+    "s9h": "9. Zmiany",
+    "s9b": "Jeśli zmienimy tę politykę, zaktualizujemy datę na górze strony."
   }
 }

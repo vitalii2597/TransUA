@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 
@@ -26,6 +26,11 @@ export class UsersService {
   // deleting the user itself (RefreshToken/BookingPassenger/ParcelStatusLog cascade).
   async deleteMe(userId: string) {
     await this.prisma.$transaction(async (tx) => {
+      // The last admin deleting themselves would lock everyone out of the admin panel.
+      const me = await tx.user.findUnique({ where: { id: userId }, select: { role: true } });
+      if (me?.role === 'ADMIN' && (await tx.user.count({ where: { role: 'ADMIN' } })) <= 1) {
+        throw new ConflictException({ code: 'LAST_ADMIN', message: 'Make someone else an admin before deleting this account' });
+      }
       await tx.trip.updateMany({ where: { driverId: userId }, data: { driverId: null } });
 
       const vehicles = await tx.vehicle.findMany({ where: { driverId: userId }, select: { id: true } });

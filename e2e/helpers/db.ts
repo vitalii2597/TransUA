@@ -277,6 +277,7 @@ export interface E2eParcelRequestRow {
   status: 'NEW' | 'CONFIRMED' | 'CANCELLED';
   senderName: string;
   phone: string;
+  extraPhone?: string;
 }
 
 /** Inserts parcel requests on a run straight in the DB with any status. Cleaned up by `deleteScheduleRuns`. */

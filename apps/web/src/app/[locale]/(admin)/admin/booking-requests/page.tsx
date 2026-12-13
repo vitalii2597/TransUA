@@ -63,6 +63,7 @@ export default function AdminBookingRequestsPage() {
   const [page, setPage] = useState(1);
   const [runId, setRunId] = useState(() => filtersFromQuery(searchParams).runId);
   const [status, setStatus] = useState<'' | Status>(() => filtersFromQuery(searchParams).status);
+  const [search, setSearch] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
 
   // The run summary line comes from the overview; reloaded after every change below.
@@ -87,7 +88,7 @@ export default function AdminBookingRequestsPage() {
     // Drop a response that arrives after the filters changed again.
     let stale = false;
     api.get('/admin/booking-requests', {
-      params: { page, limit: PAGE_SIZE, runId: runId || undefined, status: status || undefined },
+      params: { page, limit: PAGE_SIZE, runId: runId || undefined, status: status || undefined, q: search || undefined },
     })
       .then((res) => {
         if (stale) return;
@@ -98,7 +99,7 @@ export default function AdminBookingRequestsPage() {
     return () => {
       stale = true;
     };
-  }, [page, runId, status]);
+  }, [page, runId, status, search]);
 
   async function changeStatus(id: string, next: Status) {
     setSavingId(id);
@@ -195,6 +196,10 @@ export default function AdminBookingRequestsPage() {
         }}
         onStatus={(s) => {
           setStatus(s);
+          setPage(1);
+        }}
+        onSearch={(q) => {
+          setSearch(q);
           setPage(1);
         }}
       />

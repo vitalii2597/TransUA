@@ -16,6 +16,7 @@ import { ScheduleRunsModule } from './schedule-runs/schedule-runs.module';
 import { BookingRequestsModule } from './booking-requests/booking-requests.module';
 import { ParcelRequestsModule } from './parcel-requests/parcel-requests.module';
 import { NotifyModule } from './notify/notify.module';
+import { RetentionModule } from './retention/retention.module';
 import { ParcelRequestsController } from './parcel-requests/parcel-requests.controller';
 import { BookingRequestsController } from './booking-requests/booking-requests.controller';
 
@@ -56,6 +57,7 @@ const throttleDisabled = () => process.env.THROTTLE_DISABLED === 'true';
     ScheduleRunsModule,
     BookingRequestsModule,
     ParcelRequestsModule,
+    RetentionModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

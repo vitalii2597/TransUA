@@ -87,11 +87,13 @@ export class AdminController {
     @Query('limit') limit?: string,
     @Query('runId') runId?: string,
     @Query('status') status?: string,
+    @Query('q') q?: string,
   ) {
     return this.adminService.getBookingRequests(Number(page) || 1, Number(limit) || 20, {
       // Repeated params arrive as arrays; only accept single strings.
       runId: typeof runId === 'string' ? runId : undefined,
       status: typeof status === 'string' ? status : undefined,
+      q: typeof q === 'string' ? q.slice(0, 100) : undefined,
     });
   }
 
@@ -111,11 +113,13 @@ export class AdminController {
     @Query('limit') limit?: string,
     @Query('runId') runId?: string,
     @Query('status') status?: string,
+    @Query('q') q?: string,
   ) {
     return this.adminService.getParcelRequests(Number(page) || 1, Number(limit) || 20, {
       // Repeated params arrive as arrays; only accept single strings.
       runId: typeof runId === 'string' ? runId : undefined,
       status: typeof status === 'string' ? status : undefined,
+      q: typeof q === 'string' ? q.slice(0, 100) : undefined,
     });
   }
 

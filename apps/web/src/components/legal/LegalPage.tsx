@@ -20,7 +20,7 @@ export function LegalPage({
         {sections.map((s) => (
           <section key={s.heading} className="p-6">
             <h2 className="mb-2 text-lg font-semibold text-ink">{s.heading}</h2>
-            <p className="leading-relaxed text-slate-600">{s.body}</p>
+            <p className="whitespace-pre-line leading-relaxed text-slate-600">{s.body}</p>
           </section>
         ))}
       </Card>

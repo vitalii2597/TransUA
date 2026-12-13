@@ -169,7 +169,8 @@ test.describe('Booking flow (authenticated)', () => {
     await page.goto(`${BASE}/trips/${trips[0].id}`);
     await page.waitForSelector('button', { timeout: 8000 });
 
-    const nextBtn = page.getByRole('button', { name: /далі|next/i });
+    // Exact uk label: a /next/i regex also matched the "Open Next.js Dev Tools" button under `next dev`.
+    const nextBtn = page.getByRole('button', { name: 'Далі', exact: true });
     await expect(nextBtn).toBeDisabled();
   });
 });
