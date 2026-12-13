@@ -260,10 +260,12 @@ test.describe('Site settings reach the public site', () => {
   test('header and footer show the saved phone and company', async ({ page }) => {
     test.setTimeout(120_000);
     const banner = page.getByRole('banner');
+    // Earlier tests in this file save the same phone with other company values, so a cached page can
+    // already show the phone while the company is stale: wait for both from the same fetch.
     await eventually(page, BASE, async () => {
       await expect(banner.locator('a[href="tel:+4712345678"]').first()).toBeAttached({ timeout: 3000 });
+      await expect(page.getByRole('contentinfo')).toContainText('E2E Fjord Transport AS', { timeout: 3000 });
     });
-    await expect(page.getByRole('contentinfo')).toContainText('E2E Fjord Transport AS');
     // Grouped as the admin hint and lib/siteSettings.ts displayPhone() document it: "+47 123 45 678".
     await expect(banner).toContainText('+47 123 45 678');
   });
