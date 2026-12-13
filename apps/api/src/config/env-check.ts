@@ -22,7 +22,21 @@ export function assertSafeEnv(env: NodeJS.ProcessEnv = process.env): void {
       if (env[key] === 'true') problems.push(`${key}=true is not allowed on a deployed server`);
     }
   }
+  const hops = env.TRUST_PROXY_HOPS?.trim();
+  if (hops && !/^\d{1,2}$/.test(hops)) {
+    // A typo would silently mean 0: behind a proxy every client would then share one rate-limit bucket.
+    problems.push('TRUST_PROXY_HOPS must be a whole number of proxies (e.g. 1), or empty');
+  }
   if (problems.length > 0) {
     throw new Error(`Unsafe configuration, refusing to start:\n- ${problems.join('\n- ')}`);
   }
+}
+
+// How many reverse proxies sit in front of the API (Express `trust proxy`). TRUST_PROXY_HOPS wins
+// when set (e.g. 1 behind nginx); otherwise 1 on Railway (its edge proxy) and 0 everywhere else, so
+// a local copy reached directly doesn't take the client's word for its IP via X-Forwarded-For.
+export function trustProxyHops(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.TRUST_PROXY_HOPS?.trim();
+  if (raw && /^\d{1,2}$/.test(raw)) return Number(raw);
+  return env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_ENVIRONMENT ? 1 : 0;
 }

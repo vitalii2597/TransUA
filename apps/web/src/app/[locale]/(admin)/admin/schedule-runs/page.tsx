@@ -157,7 +157,7 @@ export default function AdminScheduleRunsPage() {
     'focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30';
 
   return (
-    <Container className="max-w-6xl py-10">
+    <Container className="max-w-7xl py-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="font-display text-3xl font-semibold text-ink">{t('scheduleRuns')}</h1>
         <Button onClick={() => setShowForm(!showForm)}>

@@ -182,7 +182,7 @@ export default function AdminRoutesPage() {
   const iconBtn = 'rounded-md p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50';
 
   return (
-    <Container className="max-w-5xl py-10">
+    <Container className="max-w-7xl py-8">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl text-ink">{t('routes')}</h1>
         <Button onClick={() => setShowForm(!showForm)}>
