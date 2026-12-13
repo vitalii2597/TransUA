@@ -73,7 +73,6 @@ test.describe('i18n — language switcher', () => {
   const PAGES = [
     { name: 'homepage', path: '' },
     { name: '/trips', path: '/trips' },
-    { name: '/parcels', path: '/parcels' },
     { name: '/parcels/request', path: '/parcels/request', ns: 'parcelRequest' },
   ];
 
@@ -219,14 +218,6 @@ test.describe('i18n — no raw message keys', () => {
       const main = page.getByRole('main');
       // Loaded = either a run card / call-us card is on screen (the spinner is gone).
       await expect(main.locator('a[href*="/book/"], a[href^="tel:"]').first()).toBeVisible();
-      await expectClean(page, errors);
-    });
-
-    test(`${locale}: /parcels`, async ({ page }) => {
-      const errors = trackIntlErrors(page);
-      await page.goto(`${ORIGIN}/${locale}/parcels`);
-      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(MESSAGES[locale].parcels.title);
-      await waitForHydration(page);
       await expectClean(page, errors);
     });
 

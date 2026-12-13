@@ -244,14 +244,15 @@ test.describe('Footer account links', () => {
     await expect(nav.getByRole('link', { name: 'Кабінет' })).toHaveCount(0);
   });
 
-  test('logged in → dashboard and bookings', async ({ page, context, request }) => {
+  test('logged in → dashboard, no tickets link', async ({ page, context, request }) => {
     const { accessToken } = await registerUser(request);
     expect(accessToken).toBeTruthy();
     await setAuthCookie(context, accessToken!);
     await page.goto(BASE);
     const nav = accountNav(page);
     await expect(nav.getByRole('link', { name: 'Кабінет' })).toHaveAttribute('href', '/uk/dashboard');
-    await expect(nav.getByRole('link', { name: 'Мої квитки' })).toHaveAttribute('href', '/uk/bookings');
+    // The seat-map "My tickets" page was removed; the account nav links only the dashboard.
+    await expect(nav.getByRole('link', { name: 'Мої квитки' })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Увійти' })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Реєстрація' })).toHaveCount(0);
   });

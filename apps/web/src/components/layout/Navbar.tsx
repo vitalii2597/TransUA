@@ -81,7 +81,6 @@ export default function Navbar() {
           <nav className="hidden items-center gap-1 md:flex">
             {navLink('/trips', t('trips'))}
             {navLink('/parcels/request', t('parcels'))}
-            {authed && navLink('/bookings', t('bookings'))}
             {authed && navLink('/dashboard', t('dashboard'))}
             {isAdmin && navLink('/admin', t('admin'))}
 
@@ -176,7 +175,6 @@ export default function Navbar() {
             <Link href={`/${locale}/parcels/request`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('parcels')}</Link>
             {authed ? (
               <>
-                <Link href={`/${locale}/bookings`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('bookings')}</Link>
                 <Link href={`/${locale}/dashboard`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('dashboard')}</Link>
                 {isAdmin && (
                   <Link href={`/${locale}/admin`} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{t('admin')}</Link>

@@ -42,6 +42,16 @@ const nextConfig = {
   images: { unoptimized: true },
   // Don't advertise the framework in an X-Powered-By header.
   poweredByHeader: false,
+  // Old seat-map booking and priced parcel order pages were removed (2026-12-13): the corridor
+  // works through requests confirmed by phone. Old links land on the pages that replaced them.
+  async redirects() {
+    const locale = ':locale(uk|no|sv|pl)';
+    return [
+      { source: `/${locale}/parcels`, destination: '/:locale/parcels/request', permanent: false },
+      { source: `/${locale}/trips/:id`, destination: '/:locale/trips', permanent: false },
+      { source: `/${locale}/bookings`, destination: '/:locale/dashboard', permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

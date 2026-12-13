@@ -8,7 +8,7 @@ import { useContact } from '@/components/SiteSettingsProvider';
 
 // Pages a customer browses before deciding. Forms, auth, cabinet, admin and driver
 // pages keep the bottom edge free for their own submit buttons.
-const SHOW_ON = ['', '/trips', '/parcels'];
+const SHOW_ON = ['', '/trips'];
 
 /** Thumb-reach actions pinned to the bottom of the screen on phones. */
 export default function MobileActionBar() {

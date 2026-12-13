@@ -45,7 +45,7 @@ test.describe('Parcels links point at the public request form', () => {
 test.describe('Mobile action bar', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  for (const path of ['', '/trips', '/parcels']) {
+  for (const path of ['', '/trips']) {
     test(`shown on "${path || '/'}" with seat, parcel and call actions`, async ({ page }) => {
       await page.goto(`${BASE}${path}`);
       const bar = page.getByRole('navigation', { name: S.quickActions });
