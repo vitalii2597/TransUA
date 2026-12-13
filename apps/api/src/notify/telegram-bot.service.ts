@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { PHONE } from '../common/transforms';
 import { TelegramService, DIRECTION_LABEL, clean, day, runLabel } from './telegram.service';
 import { ListKind, buildListPages, buildRequestCard } from './telegram-lists';
+import { PICKER_DAYS, addDays, dayButton, fromYmd, parseTypedDay, pickerStart, toYmd, utcDay } from './telegram-dates';
 
 type Direction = 'TO_NORWAY' | 'TO_UKRAINE';
 type Flow = 'parcel' | 'booking';
@@ -72,7 +73,7 @@ const MENU_PROMPT = 'Що робимо?';
 // In the team group: lists only (adding a request needs a private chat, see handleUpdate).
 const GROUP_MENU = { inline_keyboard: [MENU.inline_keyboard[2]] };
 // Session-free list/card buttons, the only ones acted on in the group.
-const GROUP_BUTTON = /^(list:(parcel|booking)$|lr:|lp:|lb:|ro:|rs:)/;
+const GROUP_BUTTON = /^(list:(parcel|booking)$|lr:|lp:|lb:|ro:|rs:|rd:|rp:)/;
 // List buttons carry no session: "lp"/"lb" + run id + page. Max 64 bytes: 3 + 36 + 1 + digits.
 const LIST_PREFIX: Record<ListKind, string> = { parcel: 'lp', booking: 'lb' };
 // Request card buttons, also session-free: "ro:p:<id>:<page>" opens one request, "rs:p:<id>:<N|C|X>:<page>"
@@ -82,6 +83,18 @@ const KIND_CODE: Record<ListKind, string> = { parcel: 'p', booking: 'b' };
 const STATUS_CODE = { N: 'NEW', C: 'CONFIRMED', X: 'CANCELLED' } as const;
 type RequestStatus = (typeof STATUS_CODE)[keyof typeof STATUS_CODE];
 const NUMBERS_PER_ROW = 5;
+// Parcel pickup date, session-free too: "rd:<id>:<yyyymmdd|0>:<page>" opens the day picker at that week
+// (0 = the run's pickup week), "rp:<id>:<yyyymmdd|0>:<page>" sets that day (0 = remove the date).
+// Max 53 bytes.
+const DAYS_PER_ROW = 4;
+// In a private chat the picker also takes a typed "10.12" for a while.
+const DATE_INPUT_TTL_MS = 10 * 60_000;
+
+interface DateInput {
+  id: string;
+  page: number;
+  expires: number;
+}
 
 // The Telegram user id part of a session key ("chatId:userId"), for the log.
 function staffIdOf(key: string): string {
@@ -101,6 +114,8 @@ function normPhone(v: string): string {
 export class TelegramBotService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(TelegramBotService.name);
   private sessions = new Map<string, Session>();
+  // Which parcel a typed date is for, per private chat ("chatId:userId"): set by opening the picker.
+  private dateInputs = new Map<string, DateInput>();
   private polling = false;
   private stopped = false;
   private pollAbort = new AbortController();
@@ -340,6 +355,13 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
   private async onText(key: string, chatId: number, raw: string) {
     const text = raw.trim();
     const command = text.startsWith('/') ? text.split(/[\s@]/)[0].toLowerCase() : null;
+    // Any command leaves the date input; a plain line may be the date staff were asked for.
+    const dateInput = this.dateInput(key);
+    if (command) this.dateInputs.delete(key);
+    else if (dateInput) {
+      const handled = await this.onTypedDate(key, chatId, dateInput, text);
+      if (handled) return;
+    }
     if (command === '/posylka') return this.start(key, chatId, 'parcel');
     if (command === '/misce') return this.start(key, chatId, 'booking');
     if (command === '/posylky') return this.listRuns(chatId, 'parcel');
@@ -372,6 +394,9 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
   }
 
   private async onButton(key: string, chatId: number, data: string, messageId?: number) {
+    // Leaving the day picker any other way ends the typed date too: a later plain line (e.g. a wizard
+    // answer like "12.12") must never land on that parcel.
+    if (!data.startsWith('rd:')) this.dateInputs.delete(key);
     if (data === 'flow:parcel') return this.start(key, chatId, 'parcel');
     if (data === 'flow:booking') return this.start(key, chatId, 'booking');
     if (data === 'list:parcel' || data === 'list:booking') {
@@ -387,6 +412,15 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     const open = /^ro:([pb]):([0-9a-f-]{36}):(\d{1,4})$/.exec(data);
     if (open) return this.showRequest(chatId, open[1] === 'p' ? 'parcel' : 'booking', open[2], Number(open[3]), messageId);
     const set = /^rs:([pb]):([0-9a-f-]{36}):([NCX]):([NCX]):(\d{1,4})$/.exec(data);
+    const picker = /^rd:([0-9a-f-]{36}):(\d{8}|0):(\d{1,4})$/.exec(data);
+    if (picker) return this.showDatePicker(key, chatId, picker[1], picker[2], Number(picker[3]), messageId);
+    const pick = /^rp:([0-9a-f-]{36}):(\d{8}|0):(\d{1,4})$/.exec(data);
+    if (pick) {
+      const date = pick[2] === '0' ? null : fromYmd(pick[2]);
+      if (pick[2] !== '0' && !date) return;
+      this.dateInputs.delete(key);
+      return this.setPickupDate(chatId, staffIdOf(key), pick[1], date, Number(pick[3]), messageId);
+    }
     if (set) {
       const kind = set[1] === 'p' ? 'parcel' : 'booking';
       const code = (c: string) => STATUS_CODE[c as keyof typeof STATUS_CODE];
@@ -425,6 +459,7 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
   }
 
   private start(key: string, chatId: number, flow: Flow) {
+    this.dateInputs.delete(key);
     const s: Session = { flow, step: 0, data: {}, expires: Date.now() + SESSION_TTL_MS, nonce: randomBytes(4).toString('hex') };
     this.sessions.set(key, s);
     return this.next(key, chatId, s, FLOWS[flow].title);
@@ -671,8 +706,18 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
           ? [{ text: '🆕 Повернути в нові', callback_data: set('N') }, cancel]
           : [{ text: '↩ Відновити (як нову)', callback_data: set('N') }];
     const card = buildRequestCard(kind, r.scheduleRun, r);
+    // "Записали на 10/12": for a parcel the date is the usual way to confirm it, so it comes first.
+    const pickup = 'pickupDate' in r && r.pickupDate;
+    const dateRow =
+      kind === 'parcel' && r.status !== 'CANCELLED'
+        ? [[{
+            text: r.status === 'NEW' ? '📅 Записати на дату' : pickup ? '📅 Змінити дату забору' : '📅 Вказати дату забору',
+            callback_data: `rd:${r.id}:0:${page}`,
+          }]]
+        : [];
     return this.show(chatId, note ? `${note}\n\n${card}` : card, {
       inline_keyboard: [
+        ...dateRow,
         statusRow,
         [{ text: '📋 До списку', callback_data: `${LIST_PREFIX[kind]}:${r.scheduleRunId}:${page}` }],
       ],
@@ -701,6 +746,108 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     if (count) this.logger.log(`Telegram staff ${staffId} set ${kind} request ${id} to ${status}`);
     const note = count || was === status ? undefined : '⚠️ Статус уже хтось змінив. Ось актуальний, глянь і натисни ще раз, якщо треба.';
     return this.showRequest(chatId, kind, id, page, messageId, note);
+  }
+
+  private dateInput(key: string): DateInput | undefined {
+    const d = this.dateInputs.get(key);
+    if (d && d.expires < Date.now()) {
+      this.dateInputs.delete(key);
+      return undefined;
+    }
+    return d;
+  }
+
+  // A week of day buttons for one parcel request, drawn in place of its card. ◀ ▶ move by a week.
+  private async showDatePicker(key: string, chatId: number, id: string, week: string, page: number, messageId?: number) {
+    const r = await this.prisma.parcelRequest.findUnique({ where: { id }, include: { scheduleRun: true } });
+    if (!r) {
+      return this.show(chatId, 'Заявку не знайдено (її могли видалити в адмінці).', {
+        inline_keyboard: [[{ text: '↩ До рейсів', callback_data: 'lr:parcel' }]],
+      }, messageId);
+    }
+    const start = (week !== '0' && fromYmd(week)) || pickerStart(r.scheduleRun, r.direction, r.pickupDate);
+    const current = r.pickupDate ? toYmd(r.pickupDate) : null;
+    const today = toYmd(new Date());
+    const days = Array.from({ length: PICKER_DAYS }, (_, i) => addDays(start, i)).map((d) => {
+      const ymd = toYmd(d);
+      const mark = ymd === current ? '✅ ' : ymd === today ? '• ' : '';
+      return { text: `${mark}${dayButton(d)}`, callback_data: `rp:${r.id}:${ymd}:${page}` };
+    });
+    const dayRows = [];
+    for (let i = 0; i < days.length; i += DAYS_PER_ROW) dayRows.push(days.slice(i, i + DAYS_PER_ROW));
+    const isPrivate = !this.isGroup(chatId);
+    if (isPrivate) this.dateInputs.set(key, { id: r.id, page, expires: Date.now() + DATE_INPUT_TTL_MS });
+    const name = clean(r.senderName).slice(0, 60) || '?';
+    const where = r.direction === 'TO_NORWAY' ? 'в Україні' : 'у Норвегії';
+    const lines = [
+      `📅 Дата забору ${where}`,
+      `${name}, ${runLabel(r.scheduleRun)}`,
+      r.pickupDate ? `Зараз: ${dayButton(r.pickupDate)}` : 'Зараз дати немає.',
+      '',
+      isPrivate
+        ? 'Натисни день або просто напиши дату, наприклад 10.12'
+        : 'Натисни день. Інший тиждень: стрілки ◀ ▶.',
+    ];
+    if (r.status === 'NEW') lines.push('Заявка стане «Записано».');
+    return this.show(chatId, lines.join('\n'), {
+      inline_keyboard: [
+        ...dayRows,
+        [
+          { text: '◀ Тиждень', callback_data: `rd:${r.id}:${toYmd(addDays(start, -7))}:${page}` },
+          { text: 'Тиждень ▶', callback_data: `rd:${r.id}:${toYmd(addDays(start, 7))}:${page}` },
+        ],
+        ...(r.pickupDate ? [[{ text: '🗑 Прибрати дату', callback_data: `rp:${r.id}:0:${page}` }]] : []),
+        [{ text: '↩ Назад до заявки', callback_data: `ro:p:${r.id}:${page}` }],
+      ],
+    }, messageId);
+  }
+
+  // A plain line in a private chat after the picker was opened. false = not a date and a wizard is
+  // running, so the line is the wizard's answer instead.
+  private async onTypedDate(key: string, chatId: number, input: DateInput, text: string): Promise<boolean> {
+    const r = await this.prisma.parcelRequest.findUnique({ where: { id: input.id }, include: { scheduleRun: true } });
+    if (!r) {
+      this.dateInputs.delete(key);
+      return false;
+    }
+    const date = parseTypedDay(text, r.scheduleRun.parcelsDate);
+    if (!date) {
+      if (this.session(key)) return false;
+      await this.say(chatId, 'Не схоже на дату. Напиши, наприклад, 10.12 або 10.12.2026, чи натисни день вище.');
+      return true;
+    }
+    this.dateInputs.delete(key);
+    await this.setPickupDate(chatId, staffIdOf(key), r.id, date, input.page);
+    return true;
+  }
+
+  // Sets (or with null removes) a parcel's pickup date. Setting one on a new request also marks it
+  // "Записано": that's what the date means to the customer ("Записали на 10/12").
+  private async setPickupDate(chatId: number, staffId: string, id: string, date: Date | null, page: number, messageId?: number) {
+    const day = date ? utcDay(date) : null;
+    const found = await this.prisma.parcelRequest.findUnique({ where: { id }, select: { status: true } });
+    if (!found) return this.showRequest(chatId, 'parcel', id, page, messageId);
+    if (found.status === 'CANCELLED' && day) {
+      return this.showRequest(chatId, 'parcel', id, page, messageId, '⚠️ Заявку скасовано, дату не змінено.');
+    }
+    // Only a request that is still new gets confirmed; a status a colleague set meanwhile stays.
+    const confirmed = day
+      ? (await this.prisma.parcelRequest.updateMany({ where: { id, status: 'NEW' }, data: { pickupDate: day, status: 'CONFIRMED' } })).count
+      : 0;
+    const { count } = confirmed
+      ? { count: confirmed }
+      : await this.prisma.parcelRequest.updateMany({
+          where: { id, ...(day ? { status: { not: 'CANCELLED' as const } } : {}) },
+          data: { pickupDate: day },
+        });
+    // Ids only: no customer data in the log.
+    if (count) this.logger.log(`Telegram staff ${staffId} set parcel request ${id} pickup date to ${day ? toYmd(day) : 'none'}`);
+    const note = !count
+      ? '⚠️ Дату не змінено: заявку щойно скасували або видалили.'
+      : day
+        ? `✅ Дата забору: ${dayButton(day)}${confirmed ? ', заявку записано' : ''}.`
+        : '🗑 Дату забору прибрано.';
+    return this.showRequest(chatId, 'parcel', id, page, messageId, note);
   }
 
   private async save(key: string, chatId: number, s: Session) {
