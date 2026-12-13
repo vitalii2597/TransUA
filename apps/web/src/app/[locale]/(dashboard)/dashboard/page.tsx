@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter, useParams } from 'next/navigation';
-import { Ticket, Bus } from 'lucide-react';
+import { Package, Bus } from 'lucide-react';
 import api from '@/lib/api';
 import { removeTokens } from '@/lib/auth';
 import { Container } from '@/components/ui/Container';
@@ -101,13 +101,13 @@ export default function DashboardPage() {
       {/* Quick actions */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card interactive className="group cursor-pointer" >
-          <button onClick={() => router.push(`/${locale}/bookings`)} className="flex w-full items-center gap-4 p-6 text-left">
+          <button onClick={() => router.push(`/${locale}/parcels/request`)} className="flex w-full items-center gap-4 p-6 text-left">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-              <Ticket className="h-6 w-6" aria-hidden="true" />
+              <Package className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
-              <p className="font-semibold text-ink transition group-hover:text-brand-700">{tn('bookings')}</p>
-              <p className="text-sm text-slate-500">{tc('viewTickets')}</p>
+              <p className="font-semibold text-ink transition group-hover:text-brand-700">{tn('parcels')}</p>
+              <p className="text-sm text-slate-500">{tc('requestParcel')}</p>
             </div>
           </button>
         </Card>

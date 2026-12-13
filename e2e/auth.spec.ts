@@ -99,18 +99,6 @@ test.describe('Auth protection', () => {
     await page.goto(`${BASE}/dashboard`);
     await page.waitForURL(/\/login/, { timeout: 8000 });
   });
-
-  test('bookings page redirects to login when not authenticated', async ({ page }) => {
-    await page.context().clearCookies();
-    await page.goto(`${BASE}/bookings`);
-    await page.waitForURL(/\/login/, { timeout: 8000 });
-  });
-
-  test('booking flow page redirects to login when not authenticated', async ({ page }) => {
-    await page.context().clearCookies();
-    await page.goto(`${BASE}/trips/some-trip-id`);
-    await page.waitForURL(/\/login/, { timeout: 8000 });
-  });
 });
 
 // Share one registered user across both Logout tests.

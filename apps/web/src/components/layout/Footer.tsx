@@ -80,7 +80,6 @@ export default function Footer() {
             authed
               ? [
                   { href: `/${locale}/dashboard`, label: t('dashboard') },
-                  { href: `/${locale}/bookings`, label: t('bookings') },
                 ]
               : [
                   { href: `/${locale}/login`, label: t('login') },

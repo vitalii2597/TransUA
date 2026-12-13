@@ -166,8 +166,8 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
     const commands = () =>
       this.telegram.api('setMyCommands', {
         commands: [
-          { command: 'posylka', description: 'Додати заявку на посилку' },
-          { command: 'misce', description: 'Додати заявку на місце' },
+          { command: 'nova_posylka', description: 'Додати заявку на посилку' },
+          { command: 'nove_misce', description: 'Додати заявку на місце' },
           { command: 'posylky', description: 'Список посилок по рейсу' },
           { command: 'pasazhyry', description: 'Список пасажирів по рейсу' },
           { command: 'cancel', description: 'Скасувати поточну заявку' },
@@ -362,8 +362,10 @@ export class TelegramBotService implements OnApplicationBootstrap, OnApplication
       const handled = await this.onTypedDate(key, chatId, dateInput, text);
       if (handled) return;
     }
-    if (command === '/posylka') return this.start(key, chatId, 'parcel');
-    if (command === '/misce') return this.start(key, chatId, 'booking');
+    // /posylka and /misce are the old names, kept so typed habits still work; the menu shows
+    // /nova_posylka and /nove_misce, which can't be mistaken for the /posylky list.
+    if (command === '/nova_posylka' || command === '/posylka') return this.start(key, chatId, 'parcel');
+    if (command === '/nove_misce' || command === '/misce') return this.start(key, chatId, 'booking');
     if (command === '/posylky') return this.listRuns(chatId, 'parcel');
     if (command === '/pasazhyry') return this.listRuns(chatId, 'booking');
     if (command === '/cancel') {

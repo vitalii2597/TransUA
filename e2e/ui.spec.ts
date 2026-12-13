@@ -27,21 +27,6 @@ test.describe('Navigation', () => {
   });
 });
 
-test.describe('Status badges', () => {
-  test.beforeEach(async ({ page, request }) => {
-    const { accessToken } = await registerUser(request);
-    if (accessToken) await setAuthCookie(page.context(), accessToken);
-  });
-
-  test('bookings page shows status badges or empty state', async ({ page }) => {
-    await page.goto(`${BASE}/bookings`);
-    await expect(page.locator('h1').first()).toBeVisible({ timeout: 8000 });
-    // Either bookings with status badges, or empty state — both are valid
-    const content = await page.locator('main, [role="main"], .max-w-3xl, .max-w-4xl').first().isVisible({ timeout: 5000 }).catch(() => false);
-    expect(content).toBe(true);
-  });
-});
-
 test.describe('Loading states', () => {
   test('spinner is not permanently visible on trips page', async ({ page }) => {
     await page.goto(`${BASE}/trips`);
@@ -50,23 +35,6 @@ test.describe('Loading states', () => {
     const spinner = page.locator('.animate-spin');
     const stillSpinning = await spinner.isVisible().catch(() => false);
     expect(stillSpinning).toBe(false);
-  });
-});
-
-test.describe('Empty states', () => {
-  test('fresh user bookings page shows empty state', async ({ page, request }) => {
-    const { accessToken } = await registerUser(request);
-    if (!accessToken) return;
-    await setAuthCookie(page.context(), accessToken);
-
-    await page.goto(`${BASE}/bookings`);
-    await expect(page.locator('h1').first()).toBeVisible({ timeout: 8000 });
-    // Fresh user has no bookings — empty state message should appear
-    const emptyState = page.locator('text=/no booking|поїздок немає|немає бронювань|no trip/i');
-    const hasEmpty = await emptyState.isVisible({ timeout: 5000 }).catch(() => false);
-    // Either empty state or a bookings list — page should have content
-    const hasContent = await page.locator('h1, h2, p').first().isVisible({ timeout: 3000 }).catch(() => false);
-    expect(hasContent).toBe(true);
   });
 });
 
@@ -114,12 +82,6 @@ test.describe('Navbar — active section', () => {
     await page.waitForURL(`${BASE}/parcels/request`);
     await expect(link(page, 'Посилки')).toHaveAttribute('aria-current', 'page');
     await expect(link(page, 'Розклад')).not.toHaveAttribute('aria-current', /.*/);
-  });
-
-  test('a sub-page keeps its section current (booking detail under /trips)', async ({ page }) => {
-    // Logged out, /trips/:id bounces to login — so check the state on the server-rendered HTML instead.
-    const html = await (await page.request.get(`${BASE}/trips/some-trip-id`)).text();
-    expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/uk\/trips"|<a[^>]*href="\/uk\/trips"[^>]*aria-current="page"/);
   });
 });
 
@@ -173,15 +135,6 @@ test.describe('Footer', () => {
   });
 });
 
-test.describe('Page headings', () => {
-  test('parcels page has a single h1', async ({ page }) => {
-    await page.goto(`${BASE}/parcels`);
-    const h1 = page.getByRole('main').getByRole('heading', { level: 1 });
-    await expect(h1).toHaveCount(1);
-    await expect(h1).toHaveText('Відправити посилку');
-  });
-});
-
 // The display face (Unbounded) is wide, so long Ukrainian headings are what would push a phone
 // layout sideways. html/body use `overflow-x: clip`, which hides overflow rather than scrolling it —
 // so besides the scroll width, every visible piece of text is checked against the viewport edges.
@@ -189,7 +142,6 @@ test.describe('Phone layout (uk)', () => {
   const PAGES = [
     { name: 'home', path: '' },
     { name: '/trips', path: '/trips' },
-    { name: '/parcels', path: '/parcels' },
     { name: '/parcels/request', path: '/parcels/request' },
     { name: '/login', path: '/login' },
   ];

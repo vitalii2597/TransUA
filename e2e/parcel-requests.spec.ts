@@ -42,7 +42,6 @@ const S = {
   successTitle: 'Заявку надіслано',
   invalidPhone: 'Невірний номер телефону',
   required: 'Обов’язкове поле',
-  pickupCta: 'Залишити заявку',
   adminTitle: 'Заявки на посилки',
   status: 'Статус',
   run: 'Рейс',
@@ -155,15 +154,6 @@ test.describe.serial('Parcel pickup requests', () => {
       extraPhone: null,
       pickupDate: null,
     });
-  });
-
-  test('/parcels CTA links to the request form', async ({ page }) => {
-    await page.goto(`${BASE}/parcels`);
-    const cta = page.getByRole('link', { name: S.pickupCta });
-    await expect(cta).toHaveAttribute('href', '/uk/parcels/request');
-    await cta.click();
-    await page.waitForURL(`${BASE}/parcels/request`);
-    await expect(page.getByRole('button', { name: S.submit })).toBeVisible();
   });
 
   test('honeypot filled: shows success but stores nothing', async ({ page, request }) => {

@@ -141,12 +141,10 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Older sections from the seat-map booking model, kept reachable but out of the way */}
+      {/* User roles (making someone an admin) live here, out of the way */}
       <p className="mt-10 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
         <span>{t('otherSections')}:</span>
         <Link href={`${base}/users`} className="hover:text-ink hover:underline">{t('users')}</Link>
-        <Link href={`${base}/trips`} className="hover:text-ink hover:underline">{t('trips')}</Link>
-        <Link href={`${base}/parcels`} className="hover:text-ink hover:underline">{t('parcels')}</Link>
       </p>
     </Container>
   );

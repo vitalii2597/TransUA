@@ -37,11 +37,6 @@ test.describe('Navigation', () => {
     await expect(page.getByRole('banner').getByRole('link', { name: 'TransUA' })).toBeVisible();
   });
 
-  test('parcels page shows calculator', async ({ page }) => {
-    await page.goto(`${BASE}/parcels`);
-    await expect(page.locator('input[type="number"]').first()).toBeVisible();
-  });
-
   test('privacy page loads', async ({ page }) => {
     await page.goto(`${BASE}/privacy`);
     await expect(page.getByRole('heading', { level: 1, name: 'Політика конфіденційності' })).toBeVisible();
