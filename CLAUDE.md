@@ -179,7 +179,7 @@ model Booking {
   passengers BookingPassenger[]
   @@unique([tripId, seatNumber])
 }
-model BookingPassenger { id, bookingId, fullName, documentNumber?, phone? }
+model BookingPassenger { id, bookingId, fullName, phone? }   // documentNumber dropped 2026-12-13 (GDPR minimisation)
 
 model ScheduleRun {
   id, month, number
@@ -350,7 +350,7 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 - `/[locale]/forgot-password` — request reset link (linked from login); `/[locale]/reset-password?token=` — set new password
 - `/[locale]/trips` — published schedule (2026-07 redesign, DB-backed since 2026-07-13; layout refreshed 2026-11), fetched from `GET /schedule-runs`. Upcoming/underway runs come first, one card each ("Run №N · month"), as a status timeline — parcel departure (+ drop-off cutoff) → passenger departure → days at destination → return — horizontal from `sm` up, vertical on phones, with done/current/upcoming states. Finished runs fold into a collapsed "past runs" list; with nothing upcoming the page shows a call-us empty state. No search form, seats or prices; runs with a passenger leg still ahead get a "Book a seat" button → `/book/[runId]` request form (see Architecture Decisions).
 - `/[locale]/(dashboard)/dashboard` — profile with i18n labels + quick links to the schedule and the parcel request form + delete account
-- **Removed 2026-12-13 (Vi):** the legacy customer pages `/[locale]/trips/[id]` (seat-map booking that collected document numbers), `/[locale]/(dashboard)/bookings` ("My tickets", always empty under the request model) and `/[locale]/parcels` (fixed-price calculator + order form whose orders reached neither the bot nor the request lists). `next.config.mjs` redirects them to `/trips`, `/dashboard` and `/parcels/request`. Their APIs (`/trips/:id`, `/bookings`, parcel orders) and the admin pages `/admin/trips`, `/admin/parcels` still exist, just unlinked
+- **Removed 2026-12-13 (Vi):** the legacy customer pages `/[locale]/trips/[id]` (seat-map booking that collected document numbers; the `documentNumber` column was dropped too, `POST /bookings` silently ignores the field), `/[locale]/(dashboard)/bookings` ("My tickets", always empty under the request model) and `/[locale]/parcels` (fixed-price calculator + order form whose orders reached neither the bot nor the request lists). `next.config.mjs` redirects them to `/trips`, `/dashboard` and `/parcels/request`. Their APIs (`/trips/:id`, `/bookings`, parcel orders) and the admin pages `/admin/trips`, `/admin/parcels` still exist, just unlinked
 
 - `/[locale]/(driver)/driver` — driver's trip list + status management
 - `/[locale]/(driver)/driver/trips/[id]` — passengers list
@@ -389,7 +389,7 @@ Removed 2026-12-10 (see Phase 4). No WebSocket server exists now.
 - Trip search (from/to/date/seats)
 - Visual seat picker grid
 - 4-step booking form: Seat + addresses → Passengers → Payment → Confirmation
-- Multiple passengers per booking (up to 3) with document/phone
+- Multiple passengers per booking (up to 3) with phone (document numbers were collected until 2026-12-13, then the column was dropped)
 - Pickup/dropoff address + luggage weight on bookings
 - Cash payment — creates Payment record (CASH/PENDING) in same Prisma transaction
 - Cancel booking

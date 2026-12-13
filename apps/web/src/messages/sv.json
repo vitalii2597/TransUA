@@ -158,7 +158,6 @@
     "addPassenger": "Lägg till passagerare",
     "removePassenger": "Ta bort",
     "fullName": "Fullständigt namn",
-    "documentNumber": "Dokumentnummer",
     "paymentMethod": "Betalningssätt",
     "cashPayment": "Kontanter till föraren",
     "cardComingSoon": "Kortbetalning — kommer snart",

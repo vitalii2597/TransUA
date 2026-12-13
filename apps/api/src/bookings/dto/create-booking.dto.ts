@@ -9,11 +9,6 @@ export class PassengerDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(50)
-  documentNumber?: string;
-
-  @IsOptional()
-  @IsString()
   @MaxLength(20)
   phone?: string;
 }

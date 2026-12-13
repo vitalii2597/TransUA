@@ -47,7 +47,7 @@ export class BookingsService {
         });
 
         const passengers = dto.passengers?.length
-          ? { create: dto.passengers.map((p) => ({ fullName: p.fullName, documentNumber: p.documentNumber, phone: p.phone })) }
+          ? { create: dto.passengers.map((p) => ({ fullName: p.fullName, phone: p.phone })) }
           : undefined;
 
         if (existing) {
@@ -175,7 +175,7 @@ export class BookingsService {
         doc.moveDown(0.5);
         doc.font('Helvetica-Bold').text('Additional passengers:');
         for (const p of booking.passengers) {
-          doc.font('Helvetica').text(`  • ${p.fullName}${p.documentNumber ? ' · doc: ' + p.documentNumber : ''}`);
+          doc.font('Helvetica').text(`  • ${p.fullName}`);
         }
       }
 
